@@ -52,14 +52,15 @@ async function audioFor(id,duration){
  }catch(e){await rm(dir,{recursive:true,force:true});downloadFailedUntil=Date.now()+300000;throw Error('YouTube audio unavailable or duration mismatch: '+String(e.stderr||e.message).replace(/https?:\/\/\S+/g,'[url]').slice(-350))}
 }
 export async function withAudioClip(source,start,end,callback){
- const a=await audioFor(source.yt,source.duration);
+ const uploaded=!!source.mediaPath;
+ const a=uploaded?{dir:await mkdtemp(join(tmpdir(),'verbatim-file-')),file:source.mediaPath}:await audioFor(source.yt,source.duration);
  const clip=join(a.dir,'clip.wav');
  try{
-  await exec('ffmpeg',['-nostdin','-v','error','-y','-ss',String(start),'-i',a.file,'-t',String(end-start),'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',clip],{timeout:45000,maxBuffer:1024*1024});
+  await exec('ffmpeg',['-nostdin','-v','error','-protocol_whitelist','file,pipe','-y','-ss',String(start),'-i',a.file,'-t',String(end-start),'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',clip],{timeout:45000,maxBuffer:1024*1024});
   const bytes=await readFile(clip);
   if(bytes.length<44||bytes.length>12*1024*1024)throw Error('Invalid audio clip');
   return await callback(clip,bytes);
- }finally{await rm(clip,{force:true})}
+ }finally{if(uploaded)await rm(a.dir,{recursive:true,force:true});else await rm(clip,{force:true})}
 }
 export async function transcribeYouTube(source,start,end,key){return withAudioClip(source,start,end,(_clip,bytes)=>transcribeAudio(bytes,start,end,key))}
 export async function embedOpenAI(input,key,fetcher=fetch){
