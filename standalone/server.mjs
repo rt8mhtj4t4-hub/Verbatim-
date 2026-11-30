@@ -115,6 +115,43 @@ async function cloudTick(){
  }finally{working=false;active=false}
 }
 
+
+function durationValue(value){const n=Number(value);return Number.isSafeInteger(n)&&n>0&&n<=43200?n:null}
+function pageDuration(html,id){
+ for(const match of html.matchAll(/"videoDetails"\s*:\s*\{/g)){
+  const chunk=html.slice(match.index,match.index+200000);
+  const videoId=/"videoId"\s*:\s*"([\w-]{11})"/.exec(chunk)?.[1];
+  if(videoId!==id)continue;
+  if(/"isLive"\s*:\s*true/.test(chunk.slice(0,chunk.indexOf('"isLive"')+25)))continue;
+  const duration=durationValue(/"lengthSeconds"\s*:\s*"?(\d+)"?/.exec(chunk)?.[1]);
+  if(duration)return duration;
+ }
+ return null;
+}
+const durationCache=new Map();
+async function youtubeDuration(id){
+ if(!/^[\w-]{11}$/.test(id))return null;
+ if(durationCache.has(id))return durationCache.get(id);
+ const apiKey=process.env.YOUTUBE_API_KEY;
+ if(apiKey){
+  try{
+   const r=await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id='+id+'&key='+encodeURIComponent(apiKey),{signal:AbortSignal.timeout(6000)});
+   const item=(await r.json()).items?.find(x=>x.id===id);
+   const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(item?.contentDetails?.duration||'');
+   const d=m&&item.snippet?.liveBroadcastContent==='none'&&durationValue(Number(m[1]||0)*3600+Number(m[2]||0)*60+Number(m[3]||0));
+   if(d){durationCache.set(id,d);return d}
+  }catch{}
+ }
+ const results=await Promise.allSettled(['https://www.youtube.com/watch?v='+id,'https://www.youtube.com/embed/'+id].map(async url=>{
+  const response=await fetch(url,{redirect:'error',headers:{'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9'},signal:AbortSignal.timeout(9000)});
+  if(!response.ok)return null;
+  return pageDuration(await response.text(),id);
+ }));
+ const d=results.find(x=>x.status==='fulfilled'&&x.value)?.value||null;
+ if(d){if(durationCache.size>=500)durationCache.clear();durationCache.set(id,d)}
+ return d;
+}
+
 let loginWindow=0,loginCount=0;
 const server=createServer(async(req,res)=>{
 res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");res.setHeader('Cache-Control','no-store');
@@ -172,8 +209,9 @@ if(req.method==='POST'){
 }
 if(req.method!=='GET')return error(res,405,'Method not allowed');
 if(u.pathname==='/api/trial'){if(!authorized(req))return error(res,401,'Вход необходим');return json(res,200,{trial})}
+if(u.pathname==='/api/duration'&&req.method==='GET'){if(!authorized(req))return error(res,401,'Вход необходим');const id=u.searchParams.get('id');if(!/^[\w-]{11}$/.test(id||''))return error(res,400,'Invalid ID');const duration=await youtubeDuration(id);return json(res,200,{duration})}
 if(u.pathname==='/api/title'){const id=u.searchParams.get('id');if(!/^[\w-]{11}$/.test(id||''))return error(res,400,'Invalid ID');let title=null;try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id),{redirect:'error',signal:AbortSignal.timeout(6000)});if(r.ok){const j=await r.json();title=typeof j.title==='string'?j.title.slice(0,500):null}}catch{}return json(res,200,{title})}
 const f=files[u.pathname];if(!f)return error(res,404,'Not found');res.writeHead(200,{'Content-Type':f[1]});res.end(readFileSync(new URL('./public/'+f[0],import.meta.url)));
 }catch(e){if(!res.headersSent)error(res,500,String(e.message||'Ошибка').replace(/AIza[\w-]{20,}/g,'[redacted]').slice(0,400));else res.end()}
 });
-server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>{console.log('VERBATIM_ARCHIVE_READY '+archiveReady+' sources='+archive.size);if(archiveReady)setInterval(cloudTick,3000);else if(trialId){active=true;testVideo().finally(()=>{active=false})}});
+server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>{console.log('VERBATIM_ARCHIVE_READY '+archiveReady+' sources='+archive.size);if(archiveReady){setInterval(cloudTick,3000);if(trialId)youtubeDuration(trialId).then(d=>console.log('VERBATIM_DURATION_TEST '+(d?'OK seconds='+d:'UNAVAILABLE'))).catch(()=>console.log('VERBATIM_DURATION_TEST UNAVAILABLE'))}else if(trialId){active=true;testVideo().finally(()=>{active=false})}});
