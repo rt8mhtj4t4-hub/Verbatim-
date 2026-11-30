@@ -12,6 +12,7 @@ const json=(res,status,body,headers={})=>{res.writeHead(status,{'Content-Type':'
 const error=(res,status,message)=>json(res,status,{error:{message}});
 async function body(req,limit=21*1024*1024){let n=0,parts=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Error('Запрос слишком большой');parts.push(chunk)}return JSON.parse(Buffer.concat(parts).toString('utf8'))}
 const counts={day:'',total:0,interactions:0};let active=false;
+function validClip(p){if(!p)return true;const a=/^(\d+)s$/.exec(p.start_offset||''),b=/^(\d+)s$/.exec(p.end_offset||'');return p.type==='static'&&a&&b&&Number(b[1])>Number(a[1])&&Number(b[1])-Number(a[1])<=180&&Number(b[1])<=43200&&p.fps===0.5;}
 function quota(interaction){const d=new Date().toISOString().slice(0,10);if(counts.day!==d){counts.day=d;counts.total=0;counts.interactions=0}if(counts.total>=100||(interaction&&counts.interactions>=8))return false;counts.total++;if(interaction)counts.interactions++;return true}
 async function gemini(path,data){
  const models=path==='interactions'?[data.model,'gemini-3.5-flash-lite','gemini-4-hydrogen']:[null];
@@ -19,17 +20,17 @@ async function gemini(path,data){
  for(const model of models){
   const r=await fetch(root+path,{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(model?{...data,model}:data),signal:AbortSignal.timeout(500000)});
   const j=await r.json();result={status:r.status,data:j};
-  if(![404,503].includes(r.status))return result;
+  if(![404,500,502,503,504].includes(r.status))return result;
   if(model)console.log('Gemini model '+model+' HTTP '+r.status+'; trying fallback if available');
  }
- if(path==='interactions'&&[404,503].includes(result.status)){
+ if(path==='interactions'&&[404,500,502,503,504].includes(result.status)){
   const parts=data.input.map(x=>x.type==='text'?{text:x.text}:x.uri?{fileData:{fileUri:x.uri},...(x.processing?.end_offset?{videoMetadata:{startOffset:x.processing.start_offset,endOffset:x.processing.end_offset}}:{})}:{inlineData:{mimeType:x.mime_type,data:x.data}});
   for(const model of ['gemini-3.5-flash-lite','gemini-4-hydrogen']){
    const r=await fetch(root+'models/'+model+':generateContent',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:data.generation_config?.max_output_tokens||16384,responseMimeType:'application/json'}}),signal:AbortSignal.timeout(500000)});
    const j=await r.json();
    if(r.ok){const raw=j.candidates?.[0]?.content?.parts?.filter(x=>!x.thought).map(x=>x.text||'').join('')||'';return {status:200,data:{status:'completed',output_text:raw}}}
    result={status:r.status,data:j};console.log('Gemini generateContent '+model+' HTTP '+r.status+' '+String(j.error?.message||'').replace(/AIza[\w-]{20,}/g,'[redacted]').slice(0,200));
-   if(![404,503].includes(r.status))break;
+   if(![404,500,502,503,504].includes(r.status))break;
   }
  }
  return result;
@@ -74,7 +75,7 @@ if(req.method==='POST'){
   for(const part of d.input){
    if(part.type==='text'){if(typeof part.text!=='string'||part.text.length>100000)return error(res,400,'Слишком длинный текст')}
    else if(['video','audio'].includes(part.type)){
-    if(part.uri){const id=youtubeId(part.uri);if(!id||part.uri!=='https://www.youtube.com/watch?v='+id||part.type!=='video')return error(res,400,'Недопустимая ссылка')}
+    if(part.uri){const id=youtubeId(part.uri);if(!id||part.uri!=='https://www.youtube.com/watch?v='+id||part.type!=='video'||!validClip(part.processing))return error(res,400,'Недопустимая ссылка или диапазон')}
     else if(typeof part.data!=='string'||part.data.length>20971520||!String(part.mime_type).startsWith(part.type+'/'))return error(res,400,'Недопустимый файл');
    }else return error(res,400,'Недопустимый тип данных');
   }
@@ -82,7 +83,7 @@ if(req.method==='POST'){
  }else if(!Array.isArray(d?.requests)||d.requests.length>20||d.requests.some(x=>x.model!=='models/gemini-embedding-001'||!Array.isArray(x.content?.parts)||x.content.parts.length!==1||typeof x.content.parts[0].text!=='string'||x.content.parts[0].text.length>4000))return error(res,400,'Недопустимый индекс');
  if(!quota(interaction))return error(res,429,'Дневной лимит Verbatim исчерпан');
  if(interaction)active=true;
- try{const result=await gemini(b.path,interaction?{model:d.model,store:false,input:d.input.map(x=>x.type==='text'?{type:'text',text:x.text}:x.uri?{type:'video',uri:x.uri}:{type:x.type,mime_type:x.mime_type,data:x.data}),generation_config:{max_output_tokens:16384}}:d);return json(res,result.status,result.data)}finally{if(interaction)active=false}
+ try{const result=await gemini(b.path,interaction?{model:d.model,store:false,input:d.input.map(x=>x.type==='text'?{type:'text',text:x.text}:x.uri?{type:'video',uri:x.uri,...(x.processing?{processing:{type:'static',start_offset:x.processing.start_offset,end_offset:x.processing.end_offset,fps:0.5}}:{})}:{type:x.type,mime_type:x.mime_type,data:x.data}),generation_config:{max_output_tokens:16384}}:d);return json(res,result.status,result.data)}finally{if(interaction)active=false}
 }
 if(req.method!=='GET')return error(res,405,'Method not allowed');
 if(u.pathname==='/api/trial'){if(!authorized(req))return error(res,401,'Вход необходим');return json(res,200,{trial})}
