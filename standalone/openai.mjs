@@ -37,7 +37,7 @@ export async function transcribeAudio(bytes,start,end,key,fetcher=fetch){
 }
 async function audioFor(id,duration){
  if(!/^[\w-]{11}$/.test(id))throw Error('Invalid YouTube ID');
- if(cached?.id===id)return cached;
+ if(cached?.id===id){if(duration&&Math.abs(cached.duration-duration)>3)throw Error('YouTube duration mismatch');return cached;}
  if(Date.now()<downloadFailedUntil)throw Error('YouTube download temporarily unavailable');
  if(cached){await rm(cached.dir,{recursive:true,force:true});cached=null}
  const dir=await mkdtemp(join(tmpdir(),'verbatim-audio-')),file=join(dir,'source.audio');
@@ -47,10 +47,11 @@ async function audioFor(id,duration){
   if(size<=0||size>350*1024*1024)throw Error('Invalid audio size');
   const {stdout}=await exec('ffprobe',['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',file],{timeout:15000});
   const actual=Number(stdout.trim());
-  if(!Number.isFinite(actual)||Math.abs(actual-duration)>3)throw Error('YouTube duration mismatch');
-  cached={id,dir,file};return cached;
+  if(!Number.isFinite(actual)||actual<=0||actual>43200||(duration&&Math.abs(actual-duration)>3))throw Error('YouTube duration mismatch');
+  cached={id,dir,file,duration:actual};return cached;
  }catch(e){await rm(dir,{recursive:true,force:true});downloadFailedUntil=Date.now()+300000;throw Error('YouTube audio unavailable or duration mismatch: '+String(e.stderr||e.message).replace(/https?:\/\/\S+/g,'[url]').slice(-350))}
 }
+export async function downloadedDuration(id){const a=await audioFor(id,null);return Math.ceil(a.duration)}
 export async function withAudioClip(source,start,end,callback){
  const uploaded=!!source.mediaPath;
  const a=uploaded?{dir:await mkdtemp(join(tmpdir(),'verbatim-file-')),file:source.mediaPath}:await audioFor(source.yt,source.duration);
