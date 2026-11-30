@@ -1,5 +1,5 @@
 import {createServer} from 'node:http';
-import {readFileSync,writeFileSync,renameSync,existsSync,mkdirSync,readdirSync,unlinkSync} from 'node:fs';
+import {readFileSync,writeFileSync,renameSync,existsSync,mkdirSync,readdirSync,unlinkSync,copyFileSync,constants} from 'node:fs';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {transcribeYouTube,embedOpenAI,primaryOrFallback,EMBEDDING_MODEL} from './openai.mjs';
 import {youtubeId,normalize} from './public/core.mjs';
@@ -66,7 +66,7 @@ try{
   for(const name of readdirSync(archiveDir).filter(n=>/^cloud-[\w-]{11}\.json$/.test(n))){
    const s=JSON.parse(readFileSync(archiveDir+'/'+name,'utf8'));
    if(s.status==='processing')s.status='queued';
-   if(openaiKey&&s.pipelineVersion!==3){s.pipelineVersion=3;if(s.status==='partial'||s.status==='review'){s.status='queued';s.retries=0;s.retryAt=0;s.error=''}persist(s)}
+   if(openaiKey&&s.pipelineVersion!==3){const backups=archiveDir+'/before-openai-v3';mkdirSync(backups,{recursive:true,mode:0o700});try{copyFileSync(archiveDir+'/'+name,backups+'/'+name,constants.COPYFILE_EXCL)}catch(e){if(e.code!=='EEXIST')throw e} s.pipelineVersion=3;if(s.status==='partial'||s.status==='review'){s.status='queued';s.retries=0;s.retryAt=0;s.error=''}persist(s)}
    archive.set(s.id,s);
   }
   archiveReady=true;
