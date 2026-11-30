@@ -5,11 +5,14 @@ const source={yt:'oSlHawK8S7U',duration:4057};
 const q='ДСНС';
 try{
  if(!key)throw Error('Missing OpenAI key');
- const [query]=await embedOpenAI([q],key);
+ const [embeddingCheck,audioCheck]=await Promise.allSettled([embedOpenAI([q],key),transcribeYouTube(source,0,180,key)]);
+ for(const [name,result] of [['embedding',embeddingCheck],['audio',audioCheck]])console.log('VERBATIM_CHECK '+name+' '+(result.status==='fulfilled'?'OK':'FAILED '+String(result.reason?.message||result.reason).slice(0,500)));
+ if(embeddingCheck.status==='rejected'||audioCheck.status==='rejected')throw Error('Independent provider checks failed');
+ const [query]=embeddingCheck.value;
  let total=0,match=null,best=-1;
  for(let start=0;start<source.duration;start+=180){
   const end=Math.min(start+180,source.duration);
-  const rows=await transcribeYouTube(source,start,end,key);
+  const rows=start===0?audioCheck.value:await transcribeYouTube(source,start,end,key);
   if(rows.some(r=>r.start<start||r.end>end||r.end<=r.start))throw Error('Bad absolute timestamp');
   total+=rows.length;
   if(rows.length){
