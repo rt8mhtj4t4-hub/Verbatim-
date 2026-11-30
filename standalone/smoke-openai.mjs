@@ -1,7 +1,21 @@
 import {getCaptions,localTranscribe,freeVector} from './free.mjs';
 import {lexical,cosine} from './public/core.mjs';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const exec=promisify(execFile);
 const source={yt:'oSlHawK8S7U',duration:4057};
 try{
+ const dir=await mkdtemp(join(tmpdir(),'verbatim-smoke-'));
+ try{
+  const raw=join(dir,'speech.wav');await exec('espeak-ng',['-v','en-us','-s','135','-w',raw,'This is a test of emergency services and recorded speech.'],{timeout:15000});
+  const {stdout}=await exec('ffprobe',['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',raw]);const duration=Number(stdout.trim());
+  const sample=await localTranscribe({mediaPath:raw,duration},0,duration);
+  if(!sample.length||!sample.some(r=>/test|emergency|speech|services/i.test(r.text)))throw Error('Local uploaded speech not recognized');
+  console.log('VERBATIM_FILE_SPEECH_OK '+sample.length+' rows; bounds='+sample[0].start+'-'+sample.at(-1).end);
+ }finally{await rm(dir,{recursive:true,force:true})}
  let rows=await getCaptions(source);
  const captions=rows.length>0;
  if(!captions)rows=await localTranscribe(source,180,240);
