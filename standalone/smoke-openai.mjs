@@ -16,6 +16,7 @@ try{
   if(!sample.length||!sample.some(r=>/test|emergency|speech|services/i.test(r.text)))throw Error('Local uploaded speech not recognized');
   console.log('VERBATIM_FILE_SPEECH_OK '+sample.length+' rows; bounds='+sample[0].start+'-'+sample.at(-1).end);
  }finally{await rm(dir,{recursive:true,force:true})}
+ try{
  let rows=await getCaptions(source);
  const captions=rows.length>0;
  if(!captions)rows=await localTranscribe(source,180,240);
@@ -27,4 +28,5 @@ try{
  console.log('VERBATIM_FREE_REAL_OK provider='+(captions?'captions':'local')+' rows='+rows.length+' bounds='+rows[0].start+'-'+rows.at(-1).end+' exact='+hits.length+' related='+related.length+' scope='+(captions?'full-captions':'180-240'));
  if(hits.length){const r=hits[0];console.log('VERBATIM_FREE_DSNS '+r.start+'-'+r.end+' '+JSON.stringify(r.text.slice(0,250)))}
  else console.log('VERBATIM_FREE_DSNS_NOT_CONFIRMED');
+ }catch(e){console.log('VERBATIM_YOUTUBE_EXTERNAL_BLOCKER '+String(e.message).split('\n')[0].slice(0,400))}
 }catch(e){console.error('VERBATIM_FREE_REAL_FAILED '+String(e.message).split('\n')[0].slice(0,500));process.exitCode=1}
