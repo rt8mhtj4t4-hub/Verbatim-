@@ -21,7 +21,7 @@ export async function receiveMedia(req,dir,id){
  const bound=new Transform({transform(chunk,_enc,cb){bytes+=chunk.length;if(bytes>limit)cb(Error('Превышен лимит файла или архива'));else cb(null,chunk)}});
  try{
   await pipeline(req,bound,createWriteStream(tmp,{flags:'wx',mode:0o600}));
-  const {stdout}=await exec('ffprobe',['-v','error','-select_streams','a:0','-show_entries','stream=codec_type:format=duration','-of','json',tmp],{timeout:15000,maxBuffer:128*1024});
+  const {stdout}=await exec('ffprobe',['-v','error','-protocol_whitelist','file,pipe','-format_whitelist','mov,mp4,m4a,3gp,3g2,mj2,mp3,wav,ogg,flac,aac,matroska,webm','-select_streams','a:0','-show_entries','stream=codec_type:format=duration','-of','json',tmp],{timeout:15000,maxBuffer:128*1024});
   const info=JSON.parse(stdout),duration=Number(info.format?.duration);
   if(!info.streams?.some(s=>s.codec_type==='audio')||!Number.isFinite(duration)||duration<=0||duration>43200)throw Error('Нет аудиодорожки или неверная длительность');
   await rename(tmp,dest);return {duration:Math.ceil(duration),bytes};
