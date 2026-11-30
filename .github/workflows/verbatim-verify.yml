@@ -1,0 +1,17 @@
+name: Verbatim verification
+on:
+  push:
+    branches: [openai-transcription-recovery]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check standalone/server.mjs && node --check standalone/public/app.mjs && node --check standalone/openai.mjs
+      - run: node --test standalone/core.test.mjs standalone/openai.test.mjs
