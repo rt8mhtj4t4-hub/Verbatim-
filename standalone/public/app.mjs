@@ -61,10 +61,14 @@ async function pollCloud(){
 function beginCloud(){if(!cloudTimer)cloudTimer=setInterval(pollCloud,12000);return pollCloud()}
 async function queueCloud(s){
  if(!s.duration){
-  const v=window.prompt('Длительность видео на YouTube (ЧЧ:ММ:СС или ММ:СС). Максимум 12 часов.');
-  if(v===null)return;
-  const duration=parseDuration(v);if(!duration){notice('Введите точную длительность, например 01:25:30.');return;}
-  s.duration=duration;
+  notice('Определяем длительность видео автоматически…');
+  try{const r=await fetch('/api/duration?id='+encodeURIComponent(s.yt),{signal:AbortSignal.timeout(18000)});const j=await r.json();if(r.ok&&Number.isSafeInteger(j.duration)&&j.duration>0&&j.duration<=43200)s.duration=j.duration}catch{}
+  if(!s.duration){
+   const v=window.prompt('YouTube не предоставил длительность автоматически. Введите длительность видео (ЧЧ:ММ:СС или ММ:СС) либо отмените и попробуйте позже.');
+   if(v===null){notice('Длительность не получена. Можно повторить обработку позже.');return;}
+   const duration=parseDuration(v);if(!duration){notice('Введите длительность, например 01:25:30.');return;}
+   s.duration=duration;
+  }
  }
  try{
   const j=await cloudApi('/start',{url:s.url,duration:s.duration,title:s.title});
