@@ -13,7 +13,17 @@ const error=(res,status,message)=>json(res,status,{error:{message}});
 async function body(req,limit=21*1024*1024){let n=0,parts=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw Error('Запрос слишком большой');parts.push(chunk)}return JSON.parse(Buffer.concat(parts).toString('utf8'))}
 const counts={day:'',total:0,interactions:0};let active=false;
 function quota(interaction){const d=new Date().toISOString().slice(0,10);if(counts.day!==d){counts.day=d;counts.total=0;counts.interactions=0}if(counts.total>=100||(interaction&&counts.interactions>=8))return false;counts.total++;if(interaction)counts.interactions++;return true}
-async function gemini(path,data){const r=await fetch(root+path,{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(500000)});const j=await r.json();return {status:r.status,data:j}}
+async function gemini(path,data){
+ const models=path==='interactions'?[data.model,'gemini-3.7-flash','gemini-3.6-flash']:[null];
+ let result;
+ for(const model of models){
+  const r=await fetch(root+path,{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(model?{...data,model}:data),signal:AbortSignal.timeout(500000)});
+  const j=await r.json();result={status:r.status,data:j};
+  if(![404,503].includes(r.status))return result;
+  if(model)console.log('Gemini model '+model+' HTTP '+r.status+'; trying fallback if available');
+ }
+ return result;
+}
 let trial=null;
 const trialId=process.env.VERBATIM_TEST_VIDEO||'';
 async function testVideo(){if(!key||!/^[\w-]{11}$/.test(trialId))return;
