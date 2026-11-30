@@ -13,7 +13,7 @@ async function request(path,body,key,fetcher=fetch){
  const headers={Authorization:'Bearer '+key};
  if(!(body instanceof FormData)){headers['Content-Type']='application/json';body=JSON.stringify(body)}
  const r=await fetcher(root+path,{method:'POST',headers,body,signal:AbortSignal.timeout(120000)});
- if(!r.ok)throw Error('OpenAI '+path+' HTTP '+r.status);
+ if(!r.ok){let details='';try{const data=await r.json();const code=data?.error?.code||data?.error?.type;if(typeof code==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(code))details=' ('+code+')'}catch{}throw Error('OpenAI '+path+' HTTP '+r.status+details)}
  return r.json();
 }
 export function timedRows(data,start,end){
