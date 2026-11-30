@@ -68,7 +68,7 @@ async function queueCloud(s){
  }
  try{
   const j=await cloudApi('/start',{url:s.url,duration:s.duration,title:s.title});
-  if(!s.cloud){await tx('readwrite',o=>o.delete(s.id));sources=sources.filter(x=>x.id!==s.id)}
+  if(!s.cloud&&!s.segments.length){await tx('readwrite',o=>o.delete(s.id));sources=sources.filter(x=>x.id!==s.id)}else if(!s.cloud){if(!s.title.endsWith(' · локальная копия'))s.title+=' · локальная копия';await save(s)}
   const existing=sources.find(x=>x.id===j.source.id);if(existing)Object.assign(existing,j.source);else sources.unshift(j.source);
   renderLibrary();notice('Запись в серверной очереди. Можно закрыть приложение.');await beginCloud();
  }catch(e){notice('Не удалось поставить в очередь: '+e.message)}
