@@ -22,6 +22,16 @@ async function gemini(path,data){
   if(![404,503].includes(r.status))return result;
   if(model)console.log('Gemini model '+model+' HTTP '+r.status+'; trying fallback if available');
  }
+ if(path==='interactions'&&[404,503].includes(result.status)){
+  const parts=data.input.map(x=>x.type==='text'?{text:x.text}:x.uri?{fileData:{fileUri:x.uri}}:{inlineData:{mimeType:x.mime_type,data:x.data}});
+  for(const model of ['gemini-3.8-flash','gemini-3.7-flash']){
+   const r=await fetch(root+'models/'+model+':generateContent',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:data.generation_config?.max_output_tokens||16384,responseMimeType:'application/json'}}),signal:AbortSignal.timeout(500000)});
+   const j=await r.json();
+   if(r.ok){const raw=j.candidates?.[0]?.content?.parts?.filter(x=>!x.thought).map(x=>x.text||'').join('')||'';return {status:200,data:{status:'completed',output_text:raw}}}
+   result={status:r.status,data:j};console.log('Gemini generateContent '+model+' HTTP '+r.status);
+   if(![404,503].includes(r.status))break;
+  }
+ }
  return result;
 }
 let trial=null;
