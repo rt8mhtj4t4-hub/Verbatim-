@@ -42,14 +42,14 @@ async function audioFor(id,duration){
  if(cached){await rm(cached.dir,{recursive:true,force:true});cached=null}
  const dir=await mkdtemp(join(tmpdir(),'verbatim-audio-')),file=join(dir,'source.audio');
  try{
-  await exec('yt-dlp',['--no-playlist','--no-progress','--no-warnings','--no-config','--socket-timeout','15','--retries','1','--fragment-retries','1','--max-filesize','350M','-f','bestaudio[abr<=128]/bestaudio','-o',file,'https://www.youtube.com/watch?v='+id],{timeout:180000,maxBuffer:1024*1024});
+  await exec('yt-dlp',['--no-playlist','--no-progress','--no-warnings','--no-config','--js-runtimes','node','--socket-timeout','15','--retries','1','--fragment-retries','1','--max-filesize','350M','-f','bestaudio[abr<=128]/bestaudio','-o',file,'https://www.youtube.com/watch?v='+id],{timeout:180000,maxBuffer:1024*1024});
   const size=(await stat(file)).size;
   if(size<=0||size>350*1024*1024)throw Error('Invalid audio size');
   const {stdout}=await exec('ffprobe',['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',file],{timeout:15000});
   const actual=Number(stdout.trim());
   if(!Number.isFinite(actual)||Math.abs(actual-duration)>3)throw Error('YouTube duration mismatch');
   cached={id,dir,file};return cached;
- }catch(e){await rm(dir,{recursive:true,force:true});downloadFailedUntil=Date.now()+300000;throw Error('YouTube audio unavailable or duration mismatch')}
+ }catch(e){await rm(dir,{recursive:true,force:true});downloadFailedUntil=Date.now()+300000;throw Error('YouTube audio unavailable or duration mismatch: '+String(e.stderr||e.message).replace(/https?:\/\/\S+/g,'[url]').slice(-350))}
 }
 export async function transcribeYouTube(source,start,end,key){
  const a=await audioFor(source.yt,source.duration);
