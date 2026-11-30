@@ -1,7 +1,7 @@
 name: Verbatim verification
 on:
   push:
-    branches: [openai-transcription-recovery]
+    branches: [openai-transcription-recovery, verbatim-universal-media]
   pull_request:
 permissions:
   contents: read
@@ -14,4 +14,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --check standalone/server.mjs && node --check standalone/public/app.mjs && node --check standalone/openai.mjs
-      - run: node --check standalone/free.mjs && node --test standalone/core.test.mjs standalone/openai.test.mjs standalone/free.test.mjs
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: node --check standalone/free.mjs && node --test standalone/core.test.mjs standalone/openai.test.mjs standalone/free.test.mjs standalone/media.test.mjs
