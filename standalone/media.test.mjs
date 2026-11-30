@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {Readable} from 'node:stream';
+import {mimeFor,isFileId,mediaPath,receiveMedia} from './media.mjs';
+import {withAudioClip} from './openai.mjs';
+const id='file-12345678-1234-1234-1234-123456789abc';
+function wave(){const b=Buffer.alloc(44+32000*4);b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(16000,24);b.writeUInt32LE(32000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(b.length-44,40);return b}
+test('safe media IDs and supported formats',()=>{assert.equal(isFileId(id),true);assert.throws(()=>mediaPath('/tmp','../etc/passwd'));assert.equal(mimeFor('Zoom.MP4'),'video/mp4');assert.equal(mimeFor('file.html'),null)});
+test('upload, duration detection, persisted original and audio clipping',async()=>{const dir=await mkdtemp(join(tmpdir(),'verbatim-test-'));try{const bytes=wave();const meta=await receiveMedia(Readable.from([bytes]),dir,id);assert.equal(meta.duration,4);assert.equal(meta.bytes,bytes.length);assert.deepEqual(await readFile(mediaPath(dir,id)),bytes);const length=await withAudioClip({mediaPath:mediaPath(dir,id)},1,3,(_clip,b)=>b.length);assert.ok(length>=64000&&length<65000);await assert.rejects(receiveMedia(Readable.from([Buffer.from('not audio')]),dir,id.replace('12345678','22345678')))}finally{await rm(dir,{recursive:true,force:true})}});
