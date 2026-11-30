@@ -138,7 +138,8 @@ $('search').onsubmit=async e=>{
   const run=++searchRun,ask=e.submitter?.dataset.ask==='true';
   const pending=sources.filter(s=>['queued','processing'].includes(s.status)).length,failed=sources.filter(s=>s.status==='error').length,partial=sources.filter(s=>s.status==='partial').length;
   if(!sources.some(s=>s.segments.length)){$('results').replaceChildren();$('resultstatus').textContent=pending?(!key&&sources.some(s=>s.status==='queued')?'Видео добавлено, но ИИ не подключён. Откройте «Настройки ИИ», чтобы начать распознавание.':'Стенограмма ещё не готова. Поиск станет доступен после распознавания.'):failed?'Нет готовых стенограмм: проверьте ошибку в карточке записи.':'Сначала добавьте видео или стенограмму.';return;}
-  let v=null,warning='';$('resultstatus').textContent='Ищем фрагменты…';
+  const exact=sources.flatMap(s=>s.segments.map(r=>({s,r,lex:lexical(q,r.text),sem:0,score:lexical(q,r.text)}))).filter(h=>h.lex>0).sort((a,b)=>b.score-a.score).slice(0,100);
+  show(exact);let v=null,warning='';$('resultstatus').textContent='Поиск по тексту · '+exact.length+' результатов · Проверяем смысловые совпадения…'+((pending||failed||partial)?' · Архив обработан не полностью':'');
   const valid=s=>s.embeddingModel===embedModel&&s.indexVersion===2&&Array.isArray(s.vectors)&&s.vectors.length>0;
   if($('semantic').checked||ask){
     if(!sources.some(valid))warning=' · Смысловой индекс ещё не готов';
