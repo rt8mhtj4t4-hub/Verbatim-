@@ -148,9 +148,9 @@ $('search').onsubmit=async e=>{
   }
   if(run!==searchRun)return;
   if(v&&sources.some(s=>s.segments.length&&(!valid(s)||s.vectors.length<s.segments.length)))warning+=' · Индекс части архива ещё не готов';
-  const hits=sources.flatMap(s=>s.segments.map((r,i)=>{const lex=lexical(q,r.text),sem=v&&valid(s)?cosine(v,s.vectors[i]):0;return{s,r,lex,sem,semantic:lex===0&&sem>=.55,score:lex>=2?3:Math.max(lex,sem)+.25*Math.min(lex,Math.max(0,sem))}})).filter(r=>r.lex>0||r.sem>=.55).sort((a,b)=>b.score-a.score).slice(0,100);
-  $('resultstatus').textContent=(v?'Гибридный поиск':'Поиск по тексту')+' · '+hits.length+' результатов'+warning+((pending||failed||partial)?' · Не все записи обработаны полностью ('+pending+' ожидают, '+failed+' ошибок, '+partial+' неполных)':'');show(hits);
+  const hits=sources.flatMap(s=>s.segments.map((r,i)=>{const lex=lexical(q,r.text),sem=v&&valid(s)?cosine(v,s.vectors[i]):0;return{s,r,lex,sem,semantic:lex===0&&sem>=(embedModel==='local-terms-v1'?.35:.55),score:lex>=2?3:Math.max(lex,sem)+.25*Math.min(lex,Math.max(0,sem))}})).filter(r=>r.lex>0||r.sem>=(embedModel==='local-terms-v1'?.35:.55)).sort((a,b)=>b.score-a.score).slice(0,100);
+  $('resultstatus').textContent=(v?(embedModel==='local-terms-v1'?'Поиск по тексту и связанным терминам':'Гибридный поиск'):'Поиск по тексту')+' · '+hits.length+' результатов'+warning+((pending||failed||partial)?' · Не все записи обработаны полностью ('+pending+' ожидают, '+failed+' ошибок, '+partial+' неполных)':'');show(hits);
   if(!hits.length&&(pending||failed||partial))$('results').replaceChildren(el('p','В доступных фрагментах совпадений нет. Вывод по всему архиву пока невозможен.'));
-  if(ask)await answerFromHits(q,hits,run);
+  if(ask&&embedModel==='local-terms-v1')$('resultstatus').textContent+=' · Без платного ИИ: показаны оригинальные фрагменты, сводка недоступна';else if(ask)await answerFromHits(q,hits,run);
 };
 try{db=await openDB();sources=await tx('readonly',o=>o.getAll());for(const s of sources)if(s.status==='processing'){s.status=s.segments.length||s.nextOffset?'partial':'error';s.error='Обработка прервана. Сохранённые интервалы доступны. Нажмите «Продолжить».';await save(s)}renderLibrary();ready=true;for(const n of document.querySelectorAll('[data-start-disabled]'))n.disabled=false;setInterval(updateElapsed,1000);await restoreSession()}catch(e){notice('Хранилище браузера недоступно: '+e.message);for(const n of document.querySelectorAll('form button,input[type=file]'))n.disabled=true}
