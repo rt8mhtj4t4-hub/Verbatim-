@@ -14,4 +14,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --check standalone/server.mjs && node --check standalone/public/app.mjs && node --check standalone/openai.mjs
-      - run: node --test standalone/core.test.mjs standalone/openai.test.mjs
+      - run: node --check standalone/free.mjs && node --test standalone/core.test.mjs standalone/openai.test.mjs standalone/free.test.mjs
