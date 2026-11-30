@@ -14,7 +14,7 @@ async function body(req,limit=21*1024*1024){let n=0,parts=[];for await(const chu
 const counts={day:'',total:0,interactions:0};let active=false;
 function quota(interaction){const d=new Date().toISOString().slice(0,10);if(counts.day!==d){counts.day=d;counts.total=0;counts.interactions=0}if(counts.total>=100||(interaction&&counts.interactions>=8))return false;counts.total++;if(interaction)counts.interactions++;return true}
 async function gemini(path,data){
- const models=path==='interactions'?[data.model,'gemini-3.7-flash','gemini-3.6-flash']:[null];
+ const models=path==='interactions'?[data.model,'gemini-3.5-flash-lite','gemini-4-hydrogen']:[null];
  let result;
  for(const model of models){
   const r=await fetch(root+path,{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(model?{...data,model}:data),signal:AbortSignal.timeout(500000)});
@@ -23,12 +23,12 @@ async function gemini(path,data){
   if(model)console.log('Gemini model '+model+' HTTP '+r.status+'; trying fallback if available');
  }
  if(path==='interactions'&&[404,503].includes(result.status)){
-  const parts=data.input.map(x=>x.type==='text'?{text:x.text}:x.uri?{fileData:{fileUri:x.uri}}:{inlineData:{mimeType:x.mime_type,data:x.data}});
-  for(const model of ['gemini-3.8-flash','gemini-3.7-flash']){
+  const parts=data.input.map(x=>x.type==='text'?{text:x.text}:x.uri?{fileData:{fileUri:x.uri},...(x.processing?.end_offset?{videoMetadata:{startOffset:x.processing.start_offset,endOffset:x.processing.end_offset}}:{})}:{inlineData:{mimeType:x.mime_type,data:x.data}});
+  for(const model of ['gemini-3.5-flash-lite','gemini-4-hydrogen']){
    const r=await fetch(root+'models/'+model+':generateContent',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:data.generation_config?.max_output_tokens||16384,responseMimeType:'application/json'}}),signal:AbortSignal.timeout(500000)});
    const j=await r.json();
    if(r.ok){const raw=j.candidates?.[0]?.content?.parts?.filter(x=>!x.thought).map(x=>x.text||'').join('')||'';return {status:200,data:{status:'completed',output_text:raw}}}
-   result={status:r.status,data:j};console.log('Gemini generateContent '+model+' HTTP '+r.status);
+   result={status:r.status,data:j};console.log('Gemini generateContent '+model+' HTTP '+r.status+' '+String(j.error?.message||'').replace(/AIza[\w-]{20,}/g,'[redacted]').slice(0,200));
    if(![404,503].includes(r.status))break;
   }
  }
@@ -40,11 +40,11 @@ async function testVideo(){if(!key||!/^[\w-]{11}$/.test(trialId))return;
 trial={id:trialId,status:'processing'};
 try{
  const prompt='Transcribe audible speech verbatim in its original language, no invented content. Use start/end absolute seconds, label speakers consistently, mark unclear words. Return only JSON {"complete":false,"segments":[{"start":0,"end":2,"speaker":"Speaker 1","text":"speech","uncertain":false}]}. Transcribe the first 60 seconds only. If no audible speech return an empty segments array.';
- const result=await gemini('interactions',{model:'gemini-3.8-flash',store:false,input:[{type:'text',text:prompt},{type:'video',uri:'https://www.youtube.com/watch?v='+trialId}],generation_config:{max_output_tokens:4096}});
+ const result=await gemini('interactions',{model:'gemini-3.8-flash',store:false,input:[{type:'text',text:prompt},{type:'video',uri:'https://www.youtube.com/watch?v='+trialId,processing:{type:'static',start_offset:'0s',end_offset:'60s',fps:0.5}}],generation_config:{max_output_tokens:4096}});
  if(result.status!==200)throw Error('Gemini HTTP '+result.status+': '+String(result.data?.error?.message||'').replace(/AIza[\w-]{20,}/g,'[redacted]').slice(0,350));
  const j=result.data;const raw=j.output_text||j.steps?.filter(t=>t.type==='model_output').flatMap(t=>t.content||[]).filter(t=>t.type==='text').map(t=>t.text).join('')||'';
  const parsed=JSON.parse(raw.replace(/^\s*\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}\s*$/,''));
- const segments=normalize(parsed);
+ const segments=normalize(parsed);if(segments.some(s=>s.end>62))throw Error('Google returned timestamps outside requested test interval');
  trial={id:trialId,status:'partial',segments};
  console.log('VERBATIM_TEST_OK segments='+segments.length+' end='+segments.at(-1).end);
 }catch(e){trial={id:trialId,status:'error',message:String(e.message).slice(0,500)};console.log('VERBATIM_TEST_ERROR '+trial.message)}
