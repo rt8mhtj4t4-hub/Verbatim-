@@ -52,7 +52,7 @@ export async function localTranscribe(s,start,end){
  return withAudioClip(s,start,end,async clip=>{
   const out=clip+'.local';
   try{
-   await exec('/opt/whisper/whisper-cli',['-m','/opt/whisper/ggml-tiny-q5_1.bin','-f',clip,'-l','auto','-t','1','-bs','1','-bo','1','-oj','-of',out,'-nt'],{timeout:240000,maxBuffer:2*1024*1024});
+   await exec('/opt/whisper/whisper-cli',['-m','/opt/whisper/ggml-tiny-q5_1.bin','-f',clip,'-l','auto','-t','1','-bs','1','-bo','1','-oj','-of',out],{timeout:240000,maxBuffer:2*1024*1024});
    const rows=whisperRows(JSON.parse(await readFile(out+'.json','utf8')),start,end);
    console.log('VERBATIM_LOCAL_OK '+start+'-'+end+' rows='+rows.length);return rows;
   }finally{await rm(out+'.json',{force:true})}
