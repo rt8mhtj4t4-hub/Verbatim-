@@ -117,7 +117,7 @@ async function cloudTick(){
   const current=s.embeddingModel===desired&&s.indexVersion===2&&Array.isArray(s.vectors)&&s.vectors.length<=s.segments.length;
   const i=current?s.vectors.length:0;
   if(i<s.segments.length){
-   const batch=s.segments.slice(i,i+20).map((row,j)=>[s.title,s.segments[i+j-1]?.text,row.speaker+': '+row.text,s.segments[i+j+1]?.text].filter(Boolean).join('\n').slice(0,4000));
+   const batch=s.segments.slice(i,i+20).map(row=>row.text.slice(0,4000));
    try{
     const vectors=batch.map(freeVector);
     s.vectors=current?[...s.vectors,...vectors]:vectors;s.embeddingModel=desired;s.indexVersion=2;s.indexError='';
