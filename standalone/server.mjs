@@ -39,12 +39,12 @@ const trialId=process.env.VERBATIM_TEST_VIDEO||'';
 async function testVideo(){if(!key||!/^[\w-]{11}$/.test(trialId))return;
 trial={id:trialId,status:'processing'};
 try{
- const prompt='Transcribe audible speech verbatim in its original language, no invented content. Use start/end absolute seconds, label speakers consistently, mark unclear words. Return only JSON {"complete":false,"segments":[{"start":0,"end":2,"speaker":"Speaker 1","text":"speech","uncertain":false}]}. Transcribe the first 60 seconds only. If no audible speech return an empty segments array.';
- const result=await gemini('interactions',{model:'gemini-3.8-flash',store:false,input:[{type:'text',text:prompt},{type:'video',uri:'https://www.youtube.com/watch?v='+trialId,processing:{type:'static',start_offset:'0s',end_offset:'60s',fps:0.5}}],generation_config:{max_output_tokens:4096}});
+ const prompt='Transcribe audible speech verbatim in its original language, no invented content. Use start/end absolute seconds, label speakers consistently, mark unclear words. Return only JSON {"complete":false,"segments":[{"start":0,"end":2,"speaker":"Speaker 1","text":"speech","uncertain":false}]}. Transcribe the requested clip at absolute times 300 through 360 seconds of the original recording. If no audible speech return an empty segments array.';
+ const result=await gemini('interactions',{model:'gemini-3.8-flash',store:false,input:[{type:'text',text:prompt},{type:'video',uri:'https://www.youtube.com/watch?v='+trialId,processing:{type:'static',start_offset:'300s',end_offset:'360s',fps:0.5}}],generation_config:{max_output_tokens:4096}});
  if(result.status!==200)throw Error('Gemini HTTP '+result.status+': '+String(result.data?.error?.message||'').replace(/AIza[\w-]{20,}/g,'[redacted]').slice(0,350));
  const j=result.data;const raw=j.output_text||j.steps?.filter(t=>t.type==='model_output').flatMap(t=>t.content||[]).filter(t=>t.type==='text').map(t=>t.text).join('')||'';
  const parsed=JSON.parse(raw.replace(/^\s*\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}\s*$/,''));
- const segments=normalize(parsed);if(segments.some(s=>s.end>62))throw Error('Google returned timestamps outside requested test interval');
+ const segments=normalize(parsed);if(segments.every(s=>s.start>=0&&s.end<=62)){for(const s of segments){s.start+=300;s.end+=300}}if(segments.some(s=>s.start<298||s.end>362))throw Error('Google returned timestamps outside requested test interval');
  trial={id:trialId,status:'partial',segments};
  console.log('VERBATIM_TEST_OK segments='+segments.length+' end='+segments.at(-1).end);
 }catch(e){trial={id:trialId,status:'error',message:String(e.message).slice(0,500)};console.log('VERBATIM_TEST_ERROR '+trial.message)}
