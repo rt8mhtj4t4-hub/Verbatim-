@@ -1,0 +1,19 @@
+name: Support public check
+on:
+  push:
+    branches: [de-jure-support]
+    paths: [.github/workflows/support-public-check.yml]
+  workflow_dispatch:
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify public app
+        run: |
+          set -eu
+          base=https://verbatim-production.up.railway.app
+          curl --fail --show-error --silent --retry 3 --retry-all-errors --retry-delay 4 --max-time 15 "$base/health" | tee /tmp/health.json
+          jq -e '.ok == true and .app == "de-jure-support"' /tmp/health.json
+          curl --fail --show-error --silent --max-time 15 "$base/" | grep -q 'DE-JURE Support'
+          curl --fail --show-error --silent --max-time 15 "$base/api/programs" | jq -e '.programs | length >= 8'
