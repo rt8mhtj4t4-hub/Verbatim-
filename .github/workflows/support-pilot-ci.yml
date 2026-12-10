@@ -9,7 +9,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,3 +32,16 @@ jobs:
           node support/pilot/crawl.mjs "$RUNNER_TEMP/primary.json" "$RUNNER_TEMP/odesa-docs"
           node support/pilot/index.mjs "$RUNNER_TEMP/odesa-docs"
           node --input-type=module -e 'import fs from "node:fs"; const s=JSON.parse(fs.readFileSync(process.argv[1])); console.log(JSON.stringify({sources:s.sources.map(x=>({id:x.id,read:x.read,matched:x.matched,errors:x.errors})),documents:s.documents.length})); if(s.documents.length!==2)process.exitCode=1' "$RUNNER_TEMP/odesa-docs/crawl-state.json"
+      - name: Bounded first-pass Odesa regional crawl
+        if: contains(github.event.head_commit.message, '[live-crawl]')
+        timeout-minutes: 18
+        env:
+          SUPPORT_CRAWL_MAX_PER_SOURCE: '4'
+          SUPPORT_CRAWL_CONCURRENCY: '8'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils unzip antiword
+          node support/pilot/registry.mjs "$RUNNER_TEMP/odesa-registry.json"
+          node support/pilot/crawl.mjs "$RUNNER_TEMP/odesa-registry.json" "$RUNNER_TEMP/odesa-crawl"
+          node support/pilot/index.mjs "$RUNNER_TEMP/odesa-crawl"
+          node --input-type=module -e 'import fs from "node:fs"; const s=JSON.parse(fs.readFileSync(process.argv[1])); console.log(JSON.stringify({sources:s.sources.length,reachable:s.sources.filter(x=>x.read>0).length,documents:s.documents.length,failed:s.sources.filter(x=>!x.read).map(x=>({id:x.id,name:x.name,errors:x.errors})),pending:s.sources.reduce((a,x)=>a+x.pending,0)}));' "$RUNNER_TEMP/odesa-crawl/crawl-state.json"
