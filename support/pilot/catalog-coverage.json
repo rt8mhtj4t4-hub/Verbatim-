@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-10",
+  "geographicPilot": "Odesa city and oblast; nationwide routes applicable within pilot",
+  "catalog": {
+    "national": 35,
+    "regional": 11,
+    "closedOrSuspended": 2,
+    "exhaustive": false
+  },
+  "regionalAudit": {
+    "profiles": 91,
+    "websiteCandidates": 90,
+    "scannedSources": 100,
+    "reachableSources": 61,
+    "documents": 132,
+    "extractedCandidates": 69,
+    "failedRequests": 48,
+    "pendingLinks": 11818,
+    "runId": 48509995528
+  },
+  "sources": [
+    {
+      "id": "made-in-ukraine",
+      "url": "https://madeinukraine.gov.ua/",
+      "scope": "Державні інструменти для виробництва, інвестицій, експорту, відновлення та енергетики",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "economy",
+      "url": "https://me.gov.ua/",
+      "scope": "Міністерство економіки: нові конкурси, зміни та порядки",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "diia",
+      "url": "https://diia.gov.ua/",
+      "scope": "Послуги та фактичний прийом заяв",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "diia-business",
+      "url": "https://business.diia.gov.ua/finance",
+      "scope": "Державні та донорські фінансові можливості",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "development",
+      "url": "https://bdf.gov.ua/",
+      "scope": "Кредити, лізинг, факторинг, гарантії",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "employment",
+      "url": "https://www.dcz.gov.ua/employer/choiceprofit",
+      "scope": "Компенсації роботодавцям",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "agrarian",
+      "url": "https://www.dar.gov.ua/",
+      "scope": "Аграрні програми та конкурси",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "tax",
+      "url": "https://tax.gov.ua/",
+      "scope": "Податкові пільги та роз’яснення",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "legislation",
+      "url": "https://zakon.rada.gov.ua/laws/main/index",
+      "scope": "Чинні правові акти та історія редакцій",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "cabinet",
+      "url": "https://www.kmu.gov.ua/",
+      "scope": "Урядові рішення та зміни",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "eca",
+      "url": "https://www.eca.gov.ua/",
+      "scope": "Страхування, експорт, інвестиції",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "rd4u",
+      "url": "https://rd4u.coe.int/",
+      "scope": "Міжнародна реєстрація вимог",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "odesa-city",
+      "url": "https://omr.gov.ua/",
+      "scope": "Міські програми",
+      "monitoring": "planned",
+      "complete": false
+    },
+    {
+      "id": "odesa-ova",
+      "url": "https://oda.od.gov.ua/",
+      "scope": "Обласні програми",
+      "monitoring": "planned",
+      "complete": false
+    }
+  ],
+  "reviewQueue": [
+    "complete current legal act and intake checks for every catalog record",
+    "national guarantees and specialized credit products",
+    "land tax relief and other wartime tax mechanisms",
+    "agriculture, irrigation, demining and livestock measures",
+    "sectoral and export support",
+    "innovation and startup support",
+    "international donor programs applicable to Odesa",
+    "resolve overlaps within program families",
+    "verify all Odesa community source redirects and missing domains",
+    "persist regional crawl output and review extracted candidates"
+  ],
+  "notes": "Discovery and intake verification are distinct. The first crawl used 4 pages per source. No completeness claim. Pending source checks and unresolved AI access block production release."
+}
