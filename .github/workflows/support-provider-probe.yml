@@ -1,0 +1,17 @@
+name: DE-JURE existing service provider probe
+on:
+  push:
+    branches: [support-odesa-pilot]
+    paths: ['.github/workflows/support-provider-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Probe existing public service using a synthetic case
+        run: |
+          curl --retry 1 --max-time 25 -fsS https://verbatim-production.up.railway.app/health
+          echo
+          curl --max-time 100 -fsS -H 'Content-Type: application/json' --data '{"description":"Тест: ФОП, після обстрілу пошкоджене приміщення фотопослуг, потрібне відновлення.","region":"Одеса","consent":true}' https://verbatim-production.up.railway.app/api/recommend | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps({"mode":d.get("mode"),"hasAnalysis":bool(d.get("analysis")),"aiAvailable":d.get("aiAvailable"),"national":(d.get("national") or {}).get("status"),"local":(d.get("local") or {}).get("status"),"found":d.get("found")},ensure_ascii=False))'
