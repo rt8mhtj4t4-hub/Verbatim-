@@ -3,10 +3,10 @@ import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const seed=JSON.parse(await readFile(new URL('./odesa-sources.json',import.meta.url),'utf8'));
 const clean=s=>s.replace(/<[^>]+>/g,' ').replace(/&(?:nbsp|#160);/gi,' ').replace(/&amp;/gi,'&').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g,' ').trim();
-export function links(html,base){
+export function links(html,base,{includeHttp=false}={}){
  const out=[];
  for(const m of html.matchAll(/<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi)){
-  try{const u=new URL((m[1]||m[2]||m[3]).replace(/&amp;/gi,'&'),base);u.hash='';if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port)out.push({url:u.href,label:clean(m[4])});}catch{}
+  try{const u=new URL((m[1]||m[2]||m[3]).replace(/&amp;/gi,'&'),base);u.hash='';if((u.protocol==='https:'||includeHttp&&u.protocol==='http:')&&!u.username&&!u.password&&!u.port)out.push({url:u.href,label:clean(m[4])});}catch{}
  }
  return out;
 }
@@ -14,8 +14,8 @@ export function profiles(html,base){
  return [...new Map(links(html,base).filter(x=>{const u=new URL(x.url);return u.hostname==='decentralization.gov.ua'&&/^\/newgromada\/\d+\/?$/.test(u.pathname)}).map(x=>[new URL(x.url).pathname.split('/')[2],{id:new URL(x.url).pathname.split('/')[2],url:x.url,name:x.label}])).values()];
 }
 export function profileSite(html,base){
- const candidates=links(html,base).filter(x=>/офіційний\s+сайт/i.test(x.label));
- return candidates[0]?.url||null;
+ const candidates=links(html,base,{includeHttp:true}).filter(x=>/офіційний\s+сайт/i.test(x.label));
+ if(!candidates.length)return null;const u=new URL(candidates[0].url);u.protocol='https:';return u.href;
 }
 export function approvedHost(url){
  try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&['gov.ua','rada.info','gromada.org.ua'].some(s=>u.hostname===s||u.hostname.endsWith('.'+s));}catch{return false;}
