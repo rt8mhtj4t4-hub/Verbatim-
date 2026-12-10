@@ -18,7 +18,7 @@ export function profileSite(html,base){
  if(!candidates.length)return null;const u=new URL(candidates[0].url);u.protocol='https:';return u.href;
 }
 export function approvedHost(url){
- try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&['gov.ua','rada.info','gromada.org.ua'].some(s=>u.hostname===s||u.hostname.endsWith('.'+s));}catch{return false;}
+ try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(['gov.ua','rada.info','gromada.org.ua'].some(s=>u.hostname===s||u.hostname.endsWith('.'+s))||['vdalnikotg.od.ua','kurisovska.gr.org.ua','teplytska-gromada.org.ua'].includes(u.hostname.replace(/^www\./,'')));}catch{return false;}
 }
 async function get(url){
  if(!approvedHost(url))throw Error('host not approved');
