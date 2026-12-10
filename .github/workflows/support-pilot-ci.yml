@@ -9,10 +9,16 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --check support/server.mjs && node --test support/pilot/*.test.mjs
+      - name: Live Odesa community directory verification
+        if: contains(github.event.head_commit.message, '[live-odesa]')
+        timeout-minutes: 8
+        run: |
+          node support/pilot/registry.mjs "$RUNNER_TEMP/odesa-registry.json"
+          node --input-type=module -e 'import fs from "node:fs"; const r=JSON.parse(fs.readFileSync(process.argv[1])); console.log(JSON.stringify({profiles:r.discoveredProfiles,approved:r.approvedCommunitySites,expected:r.expectedCommunities,missing:r.communities.filter(x=>x.state!=="discovered").map(x=>({name:x.name,state:x.state})),errors:r.errors})); if(r.discoveredProfiles!==91)process.exitCode=1' "$RUNNER_TEMP/odesa-registry.json"
