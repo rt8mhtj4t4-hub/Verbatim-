@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {loadReviewed,loadCommunityRegistry} from './store.mjs';
-const seed=JSON.parse(await readFile(new URL('./programs.json',import.meta.url),'utf8'));
+export const regionalCatalog=JSON.parse(await readFile(new URL('./programs.json',import.meta.url),'utf8'));
+const seed=regionalCatalog;
 const rx={
  damage:/пошкод|повреж|знищ|уничтож|зруйн|разруш|обстр[іе]л|атак|прил[іе]т|вибух|взрыв|оцінк.{0,12}збит|оценк.{0,12}ущерб/iu,
  relocation:/релокац|переміщ|переміст|перемещ|перемест|переї|переез|переех|евакуац|евакую|эвакуац/iu,
@@ -25,7 +26,7 @@ export function matchPilot(description,region='',today=new Date().toISOString().
  if(!isOblast)return {items:[],scope:'outside-or-unknown',questions:[]};
  const tags=new Set(Object.entries(rx).filter(([,r])=>r.test(description)).map(([k])=>k));
  if(tags.has('rent')&&tags.has('relocation'))tags.add('relocation-rent');
- const eligible=programs.filter(p=>p.status!=='closed'&&(!p.deadline||p.deadline>=today)&&(!p.programEnd||p.programEnd>=today)&&(p.scope==='oblast'||p.scope==='city'&&isCity||p.scope==='community'&&((community&&p.communityId===community.id)||(isCity&&p.communityId==='4360'))));
+ const eligible=programs.filter(p=>!['closed','suspended','superseded'].includes(p.status)&&(!p.deadline||p.deadline>=today)&&(!p.programEnd||p.programEnd>=today)&&(p.scope==='oblast'||p.scope==='city'&&isCity||p.scope==='community'&&((community&&p.communityId===community.id)||(isCity&&p.communityId==='4360'))));
  const toItem=p=>({id:p.id,title:p.title,summary:p.summary,url:p.url,source:p.source,status:'conditional',evidenceType:p.evidenceType,conditions:p.conditions||[],legalBasis:p.legalBasis||null,contact:p.contact||null});
  const items=eligible.filter(p=>tags.has(p.topic)).map(toItem);
  const pool=[...eligible.filter(p=>tags.has(p.topic)),...eligible.filter(p=>!tags.has(p.topic))].slice(0,60).map(toItem);
