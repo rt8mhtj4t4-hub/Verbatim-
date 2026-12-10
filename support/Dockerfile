@@ -1,5 +1,5 @@
-FROM node:22-alpine
-RUN apk add --no-cache poppler-utils unzip antiword
+FROM node:22-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils unzip antiword ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY server.mjs index.html ./
 COPY pilot ./pilot
