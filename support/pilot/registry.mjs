@@ -29,15 +29,16 @@ async function get(url){
 }
 export async function buildRegistry(fetchPage=get){
  const ids=new Map(),errors=[];
- for(let p=1;p<=seed.communityDirectory.paginationPages;p++){
+ try{const url=seed.communityDirectory.fullListUrl;for(const item of profiles(await fetchPage(url),url))ids.set(item.id,item);}catch(e){errors.push({url:seed.communityDirectory.fullListUrl,error:String(e.message||e)});}
+ for(let p=1;ids.size<seed.expectedCommunities&&p<=seed.communityDirectory.paginationPages;p++){
   const url=seed.communityDirectory.url+(p===1?'':'?page='+p);
   try{for(const item of profiles(await fetchPage(url),url))if(!ids.has(item.id)||item.name.length>ids.get(item.id).name.length)ids.set(item.id,item);}
   catch(e){errors.push({url,error:String(e.message||e)});}
  }
  const entries=[...ids.values()],communities=[];
  // Limit concurrency; failed profiles are tracked rather than silently skipped.
- for(let i=0;i<entries.length;i+=3){
-  communities.push(...await Promise.all(entries.slice(i,i+3).map(async p=>{
+ for(let i=0;i<entries.length;i+=5){
+  communities.push(...await Promise.all(entries.slice(i,i+5).map(async p=>{
    try{const html=await fetchPage(p.url),site=profileSite(html,p.url);return {...p,officialSite:site,state:site?(approvedHost(site)?'discovered':'domain-review-required'):'missing-site'};}
    catch(e){return {...p,state:'profile-unavailable',error:String(e.message||e)};}
   })));
