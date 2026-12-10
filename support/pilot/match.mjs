@@ -11,7 +11,7 @@ const rx={
  energy:/генератор|енергет|энергет|сонячн|солнечн|безперебійн|бесперебойн|електропостач|электроснабж/iu
 };
 const city=/^(?:м\.?\s*)?(?:одеса|одесса)(?:\s*,\s*(?:одеська|одесская)\s+област[ьі])?$/iu;
-const cityText=/(?:^|[\s,])(?:в|у|місті|городе|м\.)\s+одес[іе](?:$|[\s,.!])/iu;
+const cityText=/(?:^|[\s,])(?:в|у|місті|городе|м\.)\s+одес(?:і|се|е)(?:$|[\s,.!])/iu;
 const oblast=/одеськ|одесск|одещин|одес[аіс]/iu;
 export function matchPilot(description,region='',today=new Date().toISOString().slice(0,10),programs=seed){
  const isCity=city.test(region.trim())||(!region&&cityText.test(description));
