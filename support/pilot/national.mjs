@@ -26,9 +26,9 @@ export function nationalMatch(t){
  'investment-insurance':y('insurance')&&y('future')&&/інвестиц|инвестиц/iu.test(t),export:y('export'),exhibition:y('exhibition'),downtime:damage&&y('downtime'),
  'energy-investment':y('energy')&&/енергетичн.{0,20}проєкт|энергетическ.{0,20}проект|електростанц|электростанц/iu.test(t),'idp-hire':y('hire')&&y('idp'),disability:y('disability')&&y('hire'),employment:y('unemployed')&&y('hire'),
  'property-damage':damage&&y('property'),'eca-damage':damage&&y('participation')&&!y('negativeParticipation'),insurance:y('insurance')&&y('future'),
- 'rd4u-damage':damage&&legal,'rd4u-relocation':y('relocation')&&legal,agriculture:y('agriculture')
+ 'rd4u-damage':damage&&legal,'rd4u-relocation':y('relocation')&&legal,agriculture:y('agriculture'),factoring:/факторинг|дебітор|дебитор/iu.test(t),leasing:/лізинг|лизинг/iu.test(t),orchard:/садівниц|садовод|виноград|ягід|ягод/iu.test(t),greenhouse:/теплиц|теплич/iu.test(t)
  };
- const items=rows.filter(p=>relevant[p.topic]).map(p=>({...p,status:'conditional'}));
+ const items=rows.filter(p=>relevant[p.topic]&&!['suspended','closed','superseded'].includes(p.status)).map(p=>({...p,status:'conditional'}));
  return {items,status:items.length?'found':'none',catalogCount:rows.length};
 }
 export const nationalCatalog=rows;
