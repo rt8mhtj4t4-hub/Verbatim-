@@ -24,12 +24,14 @@ export function matchPilot(description,region='',today=new Date().toISOString().
  if(!isOblast)return {items:[],scope:'outside-or-unknown',questions:[]};
  const tags=new Set(Object.entries(rx).filter(([,r])=>r.test(description)).map(([k])=>k));
  if(tags.has('rent')&&tags.has('relocation'))tags.add('relocation-rent');
- const items=programs.filter(p=>p.status!=='closed'&&(!p.deadline||p.deadline>=today)&&(p.scope==='oblast'||p.scope==='city'&&isCity||p.scope==='community'&&((community&&p.communityId===community.id)||(isCity&&p.communityId==='4360')))&&tags.has(p.topic))
- .map(p=>({id:p.id,title:p.title,summary:p.summary,url:p.url,source:p.source,status:'conditional',evidenceType:p.evidenceType}));
+ const eligible=programs.filter(p=>p.status!=='closed'&&(!p.deadline||p.deadline>=today)&&(p.scope==='oblast'||p.scope==='city'&&isCity||p.scope==='community'&&((community&&p.communityId===community.id)||(isCity&&p.communityId==='4360'))));
+ const toItem=p=>({id:p.id,title:p.title,summary:p.summary,url:p.url,source:p.source,status:'conditional',evidenceType:p.evidenceType,conditions:p.conditions||[]});
+ const items=eligible.filter(p=>tags.has(p.topic)).map(toItem);
+ const pool=[...eligible.filter(p=>tags.has(p.topic)),...eligible.filter(p=>!tags.has(p.topic))].slice(0,60).map(toItem);
  const questions=[];
  if(!isCity&&tags.has('damage'))questions.push('У якій саме громаді Одеської області зареєстрований бізнес і знаходиться пошкоджене майно?');
  if(isCity&&tags.has('damage'))questions.push('Чи зареєстрований бізнес в Одесі, кому належить пошкоджене майно та які витрати на відновлення вже понесені?');
- return {scope:isCity?'city':community?'community':'oblast',items,questions};
+ return {scope:isCity?'city':community?'community':'oblast',items,questions,pool};
 }
 
 export async function matchPersistent(description,region){const [reviewed,communities]=await Promise.all([loadReviewed(),loadCommunityRegistry()]);return matchPilot(description,region,undefined,[...seed,...reviewed],communities);}
