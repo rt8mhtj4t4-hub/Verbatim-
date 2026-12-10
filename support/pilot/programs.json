@@ -1,0 +1,123 @@
+[
+  {
+    "id": "city-damage",
+    "scope": "city",
+    "topic": "damage",
+    "title": "Відшкодування витрат на відновлення майна після обстрілів",
+    "summary": "До 500 000 грн за звітом за І півріччя 2026 року. Потрібно перевірити чинний порядок, право на майно, допустимі витрати, реєстрацію бізнесу та приймання заявок.",
+    "url": "https://www.omr.gov.ua/Files/2026/ZVITY/1_pivr2026/Zvit-1pvr-economic%20.pdf#page=10",
+    "evidenceType": "report",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська міська рада"
+  },
+  {
+    "id": "city-rent",
+    "scope": "city",
+    "topic": "relocation-rent",
+    "title": "Компенсація оренди нерухомості для переміщеного бізнесу",
+    "summary": "До 60 000 грн за звітом. Переміщення з іншого населеного пункту і реєстрація в Одесі; необхідно перевірити чинний порядок і строк подання.",
+    "url": "https://www.omr.gov.ua/Files/2026/ZVITY/1_pivr2026/Zvit-1pvr-economic%20.pdf#page=10",
+    "evidenceType": "report",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська міська рада"
+  },
+  {
+    "id": "city-relocation",
+    "scope": "city",
+    "topic": "relocation",
+    "title": "Допомога бізнесу, переміщеному з територій бойових дій або окупації",
+    "summary": "До 50 000 грн за звітом. Потрібні належна територія вибуття та реєстрація в Одесі; чинний прийом заявок не підтверджено.",
+    "url": "https://www.omr.gov.ua/Files/2026/ZVITY/1_pivr2026/Zvit-1pvr-economic%20.pdf#page=10",
+    "evidenceType": "report",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська міська рада"
+  },
+  {
+    "id": "city-certification",
+    "scope": "city",
+    "topic": "certification",
+    "title": "Компенсація витрат на сертифікацію",
+    "summary": "До 20 000 грн за звітом. Перевірити порядок, допустимі витрати та актуальний прийом заявок.",
+    "url": "https://www.omr.gov.ua/Files/2026/ZVITY/1_pivr2026/Zvit-1pvr-economic%20.pdf#page=10",
+    "evidenceType": "report",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська міська рада"
+  },
+  {
+    "id": "city-business-plan",
+    "scope": "city",
+    "topic": "investment",
+    "title": "Поворотна фінансова допомога для бізнес-планів та інвестицій",
+    "summary": "Звіт описує безвідсоткове фінансування з поверненням протягом 24 місяців. Наступний конкурс не підтверджено.",
+    "url": "https://www.omr.gov.ua/Files/2026/ZVITY/1_pivr2026/Zvit-1pvr-economic%20.pdf#page=10",
+    "evidenceType": "report",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська міська рада"
+  },
+  {
+    "id": "city-microgrant",
+    "scope": "city",
+    "topic": "microgrant",
+    "title": "Додаткова міська допомога отримувачам мікрогрантів",
+    "summary": "Звіт підтверджує реалізацію заходу для отримувачів мікрогрантів, зареєстрованих в Одесі. Перевірити діючий порядок.",
+    "url": "https://www.omr.gov.ua/Files/2026/ZVITY/1_pivr2026/Zvit-1pvr-economic%20.pdf#page=10",
+    "evidenceType": "report",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська міська рада"
+  },
+  {
+    "id": "city-veteran",
+    "scope": "city",
+    "topic": "veteran",
+    "title": "Часткове покриття власного внеску за ветеранським грантом",
+    "summary": "Для визначених категорій ветеранів, осіб з інвалідністю внаслідок війни та членів їхніх сімей. Уточнити участь у гранті та діючий порядок.",
+    "url": "https://www.omr.gov.ua/Files/2026/ZVITY/1_pivr2026/Zvit-1pvr-economic%20.pdf#page=10",
+    "evidenceType": "report",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська міська рада"
+  },
+  {
+    "id": "oblast-assessment",
+    "scope": "oblast",
+    "topic": "damage",
+    "title": "Компенсація витрат на незалежну оцінку збитків або судову експертизу",
+    "summary": "Передбачена заходом 2.2 обласної програми на 2024–2026 роки. Необхідно перевірити діючий порядок, статус фінансування, вимоги до заявника і приймання заявок. Бюджет заходу не є сумою виплати одному підприємству.",
+    "url": "https://oda.od.gov.ua/strapi/uploads/Rozporyadzhennya_1415_a25_PROGRAMA_MMSP_na_2026_6532b28838.pdf#page=14",
+    "evidenceType": "act",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська ОВА"
+  },
+  {
+    "id": "oblast-energy",
+    "scope": "oblast",
+    "topic": "energy",
+    "title": "Часткова компенсація кредитних відсотків на альтернативні джерела енергії",
+    "summary": "Заходом 3.1 обласної програми на 2024–2026 роки передбачена підтримка МСП. Уточнити КВЕД, кредит, допустиме обладнання та актуальний конкурс.",
+    "url": "https://oda.od.gov.ua/strapi/uploads/Rozporyadzhennya_1415_a25_PROGRAMA_MMSP_na_2026_6532b28838.pdf#page=14",
+    "evidenceType": "act",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-10",
+    "source": "Одеська ОВА"
+  },
+  {
+    "id": "oblast-investment-closed",
+    "scope": "oblast",
+    "topic": "investment",
+    "title": "Компенсація відсотків за інвестиційними кредитами (конкурс 2026)",
+    "summary": "Конкурс для секцій C, D, H КВЕД. Прийом завершився 16 березня 2026 року. Не пропонувати як відкриту програму.",
+    "url": "https://oda.od.gov.ua/ua/news/news-46",
+    "evidenceType": "announcement",
+    "status": "closed",
+    "reviewedAt": "2026-12-10",
+    "deadline": "2026-03-16",
+    "source": "Одеська ОВА"
+  }
+]
