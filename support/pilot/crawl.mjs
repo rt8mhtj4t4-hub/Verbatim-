@@ -43,17 +43,17 @@ async function extract(downloaded){
  return {kind:ext,text};
  }finally{await rm(dir,{recursive:true,force:true});}
 }
-export async function crawl(registry,output,{maxPerSource=15,downloadPage=download,extractPage=extract}={}){
+export async function crawl(registry,output,{maxPerSource=15,concurrency=1,downloadPage=download,extractPage=extract}={}){
  const sources=[...registry.sources,...registry.communities.filter(x=>x.state==='discovered').map(x=>({id:'community-'+x.id,name:x.name,scope:'community',communityId:x.id,url:x.officialSite}))];
  const state={generatedAt:new Date().toISOString(),sources:[],documents:[]};
  await mkdir(join(output,'documents'),{recursive:true});
- for(const source of sources){
+ const scanSource=async source=>{
   const starts=[source.url,...(source.entrypoints||[])].filter(approvedHost);
   const hosts=new Set(starts.flatMap(u=>{const h=new URL(u).hostname;return [h,h.startsWith('www.')?h.slice(4):'www.'+h]}));
-  const queue=starts.map(url=>({url,depth:0,label:source.name})),seen=new Set(),errors=[];
+  const queue=starts.map(url=>({url,depth:0,label:source.name,priority:100})),seen=new Set(),errors=[];
   let attempted=0,read=0,matched=0;
   while(queue.length&&attempted<maxPerSource){
-   const item=queue.shift(),url=canonical(item.url);if(seen.has(url))continue;seen.add(url);attempted++;
+   queue.sort((a,b)=>(b.priority||0)-(a.priority||0));const item=queue.shift(),url=canonical(item.url);if(seen.has(url))continue;seen.add(url);attempted++;
    try{
     const d=await downloadPage(url,hosts),x=await extractPage(d);read++;
     if(business.test(x.text)&&measure.test(x.text)){
@@ -62,15 +62,15 @@ export async function crawl(registry,output,{maxPerSource=15,downloadPage=downlo
      const target=join(output,'documents',id+'.json');await writeFile(target+'.tmp',JSON.stringify(doc));await rename(target+'.tmp',target);
      state.documents.push(Object.fromEntries(Object.entries(doc).filter(([k])=>k!=='text')));matched++;
     }
-    if(x.html&&item.depth<3){const next=chooseLinks(x.html,d.url,hosts);next.sort((a,b)=>Number(!!docType(b.url))-Number(!!docType(a.url)));for(const link of next)if(!seen.has(canonical(link.url)))queue.push({...link,depth:item.depth+1});}
+    if(x.html&&item.depth<3){const next=chooseLinks(x.html,d.url,hosts);next.sort((a,b)=>Number(!!docType(b.url))-Number(!!docType(a.url)));for(const link of next)if(!seen.has(canonical(link.url)))queue.push({...link,depth:item.depth+1,priority:(docType(link.url)?30:0)+(/підприєм|бізнес|грант|компенсац|pidtrym|biznes/i.test(link.label+' '+link.url)?50:0)+(/програм|рішення|розпоряджен|program|rishenn/i.test(link.label+' '+link.url)?20:0)-item.depth});}
    }catch(e){errors.push({url,error:String(e.message||e)});}
   }
   state.sources.push({id:source.id,name:source.name,attempted,read,matched,pending:queue.length,errors,complete:false});
-  await saveRegistry(join(output,'crawl-state.json'),state);
- }
+ };
+ for(let i=0;i<sources.length;i+=concurrency){await Promise.all(sources.slice(i,i+concurrency).map(scanSource));await saveRegistry(join(output,'crawl-state.json'),state);}
  return state;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const [registryPath,output]=process.argv.slice(2);if(!registryPath||!output)throw Error('Usage: node crawl.mjs registry.json dedicated-output-dir');
- const registry=JSON.parse(await readFile(registryPath,'utf8'));const state=await crawl(registry,resolve(output));console.log(JSON.stringify({sources:state.sources.length,documents:state.documents.length,errors:state.sources.reduce((a,s)=>a+s.errors.length,0)}));
+ const registry=JSON.parse(await readFile(registryPath,'utf8'));const state=await crawl(registry,resolve(output),{maxPerSource:Math.min(100,Math.max(1,Number(process.env.SUPPORT_CRAWL_MAX_PER_SOURCE)||15)),concurrency:Math.min(8,Math.max(1,Number(process.env.SUPPORT_CRAWL_CONCURRENCY)||1))});console.log(JSON.stringify({sources:state.sources.length,documents:state.documents.length,errors:state.sources.reduce((a,s)=>a+s.errors.length,0)}));
 }
