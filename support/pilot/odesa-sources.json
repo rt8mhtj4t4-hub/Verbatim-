@@ -7,7 +7,8 @@
     "url": "https://decentralization.gov.ua/areas/0482",
     "paginationPages": 10,
     "profilePath": "/newgromada/",
-    "officialSiteLabel": "Офіційний сайт"
+    "officialSiteLabel": "Офіційний сайт",
+    "fullListUrl": "https://decentralization.gov.ua/areas/0482/gromadu"
   },
   "districtDirectory": "https://oda.od.gov.ua/ua/rajonni-derzhavni-administracziyi",
   "sources": [
@@ -16,7 +17,10 @@
       "name": "Одеська міська рада",
       "scope": "community",
       "communityId": "4360",
-      "url": "https://omr.gov.ua/"
+      "url": "https://omr.gov.ua/",
+      "entrypoints": [
+        "https://www.omr.gov.ua/Files/2026/ZVITY/1_pivr2026/Zvit-1pvr-economic%20.pdf"
+      ]
     },
     {
       "id": "odesa-ova",
@@ -26,7 +30,8 @@
       "entrypoints": [
         "https://oda.od.gov.ua/ua/pidtrymka-biznesu",
         "https://oda.od.gov.ua/ua/informacziya-pro-programu-ta-umovy-uchasti",
-        "https://oda.od.gov.ua/ua/news/news-46"
+        "https://oda.od.gov.ua/ua/news/news-46",
+        "https://oda.od.gov.ua/strapi/uploads/Rozporyadzhennya_1415_a25_PROGRAMA_MMSP_na_2026_6532b28838.pdf"
       ]
     },
     {
