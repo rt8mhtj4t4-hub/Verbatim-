@@ -7,7 +7,7 @@ export function chooseGeminiModels(models,configured){
 }
 export async function providerError(provider,r){
  let raw;try{raw=await r.json()}catch{}
- const e=raw?.error||{},rawCode=e.code||e.status||e.type||'';
+ const e=raw?.error||{},rawCode=[e.code,e.status,e.type].find(x=>typeof x==='string')||'';
  const code=typeof rawCode==='string'&&/^[a-zA-Z0-9_.-]{1,80}$/.test(rawCode)?rawCode:'';
  const err=new Error(provider+' HTTP '+r.status+(code?' '+code:''));
  err.status=r.status;err.code=code;return err;
