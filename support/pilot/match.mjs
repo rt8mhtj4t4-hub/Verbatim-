@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 const seed=JSON.parse(await readFile(new URL('./programs.json',import.meta.url),'utf8'));
 const rx={
  damage:/пошкод|повреж|знищ|уничтож|зруйн|разруш|обстр[іе]л|атак|прил[іе]т|вибух|взрыв|оцінк.{0,12}збит|оценк.{0,12}ущерб/iu,
- relocation:/релокац|переміщ|перемещ|переї|переез|евакуац/iu,
+ relocation:/релокац|переміщ|переміст|перемещ|перемест|переї|переез|переех|евакуац|евакую|эвакуац/iu,
  rent:/оренд|аренд/iu,
  certification:/сертифік|сертифик/iu,
  investment:/інвестиц|инвестиц|бізнес.план|бизнес.план|кредит/iu,
