@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "region": "Одеська область",
+  "expectedCommunities": 91,
+  "expectedDistrictAdministrations": 7,
+  "communityDirectory": {
+    "url": "https://decentralization.gov.ua/areas/0482",
+    "paginationPages": 10,
+    "profilePath": "/newgromada/",
+    "officialSiteLabel": "Офіційний сайт"
+  },
+  "districtDirectory": "https://oda.od.gov.ua/ua/rajonni-derzhavni-administracziyi",
+  "sources": [
+    {
+      "id": "odesa-city",
+      "name": "Одеська міська рада",
+      "scope": "community",
+      "communityId": "4360",
+      "url": "https://omr.gov.ua/"
+    },
+    {
+      "id": "odesa-ova",
+      "name": "Одеська ОВА",
+      "scope": "oblast",
+      "url": "https://oda.od.gov.ua/",
+      "entrypoints": [
+        "https://oda.od.gov.ua/ua/pidtrymka-biznesu",
+        "https://oda.od.gov.ua/ua/informacziya-pro-programu-ta-umovy-uchasti",
+        "https://oda.od.gov.ua/ua/news/news-46"
+      ]
+    },
+    {
+      "id": "odesa-council",
+      "name": "Одеська обласна рада",
+      "scope": "oblast",
+      "url": "https://oblrada.od.gov.ua/"
+    },
+    {
+      "id": "odrda",
+      "name": "Одеська РВА",
+      "scope": "district",
+      "url": "https://odrda.od.gov.ua/"
+    },
+    {
+      "id": "berezivka-rda",
+      "name": "Березівська РВА",
+      "scope": "district",
+      "url": "https://berezivka-rda.od.gov.ua/"
+    },
+    {
+      "id": "bd-rda",
+      "name": "Білгород-Дністровська РВА",
+      "scope": "district",
+      "url": "https://bd-rda.od.gov.ua/"
+    },
+    {
+      "id": "bolgrad-rda",
+      "name": "Болградська РВА",
+      "scope": "district",
+      "url": "https://bolgrad-rda.od.gov.ua/"
+    },
+    {
+      "id": "izmail-rda",
+      "name": "Ізмаїльська РВА",
+      "scope": "district",
+      "url": "https://izmail-rda.od.gov.ua/"
+    },
+    {
+      "id": "podilsk-rda",
+      "name": "Подільська РВА",
+      "scope": "district",
+      "url": "https://podilsk-rda.od.gov.ua/"
+    },
+    {
+      "id": "rozdilna-rda",
+      "name": "Роздільнянська РВА",
+      "scope": "district",
+      "url": "https://rozdilna-rda.od.gov.ua/"
+    }
+  ],
+  "notes": "Discovery targets, not verified program availability. Community profile URLs and official domains must be resolved, deduplicated and audited. Unreachable and missing official sites remain in coverage report."
+}
