@@ -27,3 +27,9 @@ test('failed community profiles remain visible in audit',async()=>{
  assert.equal(r.approvedCommunitySites,0);
  assert.equal(r.coverageComplete,false);
 });
+
+test('legacy HTTP official directory URL is retained as HTTPS candidate',()=>{
+ assert.equal(profileSite('<a href="http://www.arciz-rada.gov.ua/">Офіційний сайт</a>',profile),'https://www.arciz-rada.gov.ua/');
+ assert.equal(approvedHost('https://vdalnikotg.od.ua/'),true);
+ assert.equal(approvedHost('https://unverified.od.ua/'),false);
+});
