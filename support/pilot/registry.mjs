@@ -18,7 +18,7 @@ export function profileSite(html,base){
  if(!candidates.length)return null;const u=new URL(candidates[0].url);u.protocol='https:';return u.href;
 }
 export function approvedHost(url){
- try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(['gov.ua','rada.info','gromada.org.ua'].some(s=>u.hostname===s||u.hostname.endsWith('.'+s))||['vdalnikotg.od.ua','kurisovska.gr.org.ua','teplytska-gromada.org.ua'].includes(u.hostname.replace(/^www\./,'')));}catch{return false;}
+ try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(['gov.ua','rada.info','gromada.org.ua'].some(s=>u.hostname===s||u.hostname.endsWith('.'+s))||['vdalnikotg.od.ua','kurisovska.gr.org.ua','teplytska-gromada.org.ua',...(seed.communityOverrides||[]).map(x=>new URL(x.url).hostname)].includes(u.hostname.replace(/^www\./,'')));}catch{return false;}
 }
 async function get(url){
  if(!approvedHost(url))throw Error('host not approved');
@@ -39,6 +39,8 @@ export async function buildRegistry(fetchPage=get){
  // Limit concurrency; failed profiles are tracked rather than silently skipped.
  for(let i=0;i<entries.length;i+=5){
   communities.push(...await Promise.all(entries.slice(i,i+5).map(async p=>{
+   const override=(seed.communityOverrides||[]).find(x=>x.name.replace(/[’ʼ]/g,"'")===p.name.replace(/[’ʼ]/g,"'"));
+   if(override)return {...p,officialSite:override.url,state:approvedHost(override.url)?'discovered':'domain-review-required',provenance:override.evidence,reachability:override.reachability||'not-crawled'};
    try{const html=await fetchPage(p.url),site=profileSite(html,p.url);return {...p,officialSite:site,state:site?(approvedHost(site)?'discovered':'domain-review-required'):'missing-site'};}
    catch(e){return {...p,state:'profile-unavailable',error:String(e.message||e)};}
   })));
