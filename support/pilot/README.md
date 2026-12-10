@@ -24,3 +24,9 @@ Run the crawl only in an authorized isolated environment with a dedicated writab
 4. Repair AI credentials/provider availability and use AI for case facts and comparison to actual extracted criteria; do not silently fall back to pretending AI is working.
 5. End-to-end tests with live data, including Odesa city vs other communities, incomplete facts, expired intakes, and API outage.
 6. Publish only after acceptance. Existing Railway service and legacy archive untouched.
+
+## Verified progress 2026-12-10 (second stage)
+- Registry run 48509165151: 91/91 community profiles; 81 eligible website addresses; 10 missing/review candidates. Subsequent explicit source corrections added for those 10; live reachability remains separate from discovery.
+- First region-wide bounded crawl run 48509995528 started. Four pages per source only; not a complete program inventory. Public runner must not publish document contents or user data. Production data directory remains separate from Verbatim archive.
+- New legal source: Odesa OVA order 534/A-2026, 20 May 2026, updated version of 2021–2026 SME program. Assessment and exhibition measures now have source-specific caps, actual conditions and contact. Intake depends on budget; not confirmed open. Eleven seed measures, one excluded as closed.
+- Persistent reviewed entries and candidate index implemented; automatic legal consolidation/review and production ingestion remain release gates. API failures 401/429/404 still unresolved. Do not deploy until tested with functioning provider and real data.
