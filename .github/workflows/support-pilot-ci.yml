@@ -22,3 +22,13 @@ jobs:
         run: |
           node support/pilot/registry.mjs "$RUNNER_TEMP/odesa-registry.json"
           node --input-type=module -e 'import fs from "node:fs"; const r=JSON.parse(fs.readFileSync(process.argv[1])); console.log(JSON.stringify({profiles:r.discoveredProfiles,approved:r.approvedCommunitySites,expected:r.expectedCommunities,missing:r.communities.filter(x=>x.state!=="discovered").map(x=>({name:x.name,state:x.state})),errors:r.errors})); if(r.discoveredProfiles!==91)process.exitCode=1' "$RUNNER_TEMP/odesa-registry.json"
+      - name: Live primary document extraction
+        if: contains(github.event.head_commit.message, '[live-docs]')
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils unzip antiword
+          node --input-type=module -e 'import fs from "node:fs"; const s=JSON.parse(fs.readFileSync("support/pilot/odesa-sources.json")); const sources=s.sources.filter(x=>["odesa-city","odesa-ova"].includes(x.id)).map(x=>({...x,url:x.entrypoints.find(u=>u.endsWith(".pdf")),entrypoints:[]})); fs.writeFileSync(process.argv[1],JSON.stringify({sources,communities:[]}));' "$RUNNER_TEMP/primary.json"
+          node support/pilot/crawl.mjs "$RUNNER_TEMP/primary.json" "$RUNNER_TEMP/odesa-docs"
+          node support/pilot/index.mjs "$RUNNER_TEMP/odesa-docs"
+          node --input-type=module -e 'import fs from "node:fs"; const s=JSON.parse(fs.readFileSync(process.argv[1])); console.log(JSON.stringify({sources:s.sources.map(x=>({id:x.id,read:x.read,matched:x.matched,errors:x.errors})),documents:s.documents.length})); if(s.documents.length!==2)process.exitCode=1' "$RUNNER_TEMP/odesa-docs/crawl-state.json"
