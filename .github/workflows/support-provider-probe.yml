@@ -1,4 +1,4 @@
-name: DE-JURE existing service provider probe
+name: DE-JURE production smoke
 on:
   push:
     branches: [support-odesa-pilot]
@@ -8,10 +8,25 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Probe existing public service using a synthetic case
+      - name: Verify deployed pilot and real provider
         run: |
-          curl --retry 1 --max-time 25 -fsS https://verbatim-production.up.railway.app/health
-          echo
-          curl --max-time 100 -fsS -H 'Content-Type: application/json' --data '{"description":"Тест: ФОП, після обстрілу пошкоджене приміщення фотопослуг, потрібне відновлення.","region":"Одеса","consent":true}' https://verbatim-production.up.railway.app/api/recommend | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps({"mode":d.get("mode"),"hasAnalysis":bool(d.get("analysis")),"aiAvailable":d.get("aiAvailable"),"national":(d.get("national") or {}).get("status"),"local":(d.get("local") or {}).get("status"),"found":d.get("found")},ensure_ascii=False))'
+          python3 - <<'PY'
+          import urllib.request,json,time
+          base='https://verbatim-production.up.railway.app'
+          for i in range(24):
+              try:
+                  with urllib.request.urlopen(base+'/api/programs',timeout=8) as r: d=json.load(r)
+                  if len(d.get('programs',[]))>=46 and d.get('complete') is False: break
+              except Exception: pass
+              time.sleep(5)
+          else: raise SystemExit('Pilot catalog not active')
+          print('Catalog records:',len(d['programs']))
+          with urllib.request.urlopen(base+'/health',timeout=15) as r: print('Health:',json.load(r))
+          req=urllib.request.Request(base+'/api/recommend',data=json.dumps({'description':'ФОП, після обстрілу пошкоджене приміщення фотопослуг, потрібне відновлення.','region':'Одеса','consent':True}).encode(),headers={'Content-Type':'application/json'})
+          with urllib.request.urlopen(req,timeout=110) as r: d=json.load(r)
+          print(json.dumps({'aiAvailable':d.get('aiAvailable'),'hasAnalysis':bool(d.get('analysis')),'found':d.get('found'),'localIDs':[p['id'] for p in d.get('pilot',{}).get('items',[])],'nationalIDs':[p['id'] for p in d.get('nationalBase',{}).get('items',[])]},ensure_ascii=False))
+          assert d.get('found'), 'No useful recommendations'
+          assert d.get('aiAvailable') is True, 'Live provider still unavailable'
+          PY
