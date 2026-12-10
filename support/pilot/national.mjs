@@ -28,7 +28,10 @@ export function nationalMatch(t){
  'property-damage':damage&&y('property'),'eca-damage':damage&&y('participation')&&!y('negativeParticipation'),insurance:y('insurance')&&y('future'),
  'rd4u-damage':damage&&legal,'rd4u-relocation':y('relocation')&&legal,agriculture:y('agriculture'),factoring:/факторинг|дебітор|дебитор/iu.test(t),leasing:/лізинг|лизинг/iu.test(t),orchard:/садівниц|садовод|виноград|ягід|ягод/iu.test(t),greenhouse:/теплиц|теплич/iu.test(t)
  };
- const items=rows.filter(p=>relevant[p.topic]&&!['suspended','closed','superseded'].includes(p.status)).map(p=>({...p,status:'conditional'}));
- return {items,status:items.length?'found':'none',catalogCount:rows.length};
+ const active=rows.filter(p=>!['suspended','closed','superseded'].includes(p.status));
+ const items=active.filter(p=>relevant[p.topic]).map(p=>({...p,status:'conditional'}));
+ const guarded=new Set(['production','production-damage','eca-damage','insurance','investment-insurance','rd4u-damage','rd4u-relocation','agri-equipment','industrial-park','large-investment']);
+ const pool=active.filter(p=>!guarded.has(p.topic)||relevant[p.topic]).map(p=>({...p,status:'conditional'}));
+ return {items,pool,status:items.length?'found':'none',catalogCount:rows.length};
 }
 export const nationalCatalog=rows;
