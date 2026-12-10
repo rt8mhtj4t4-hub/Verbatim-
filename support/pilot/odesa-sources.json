@@ -83,5 +83,68 @@
       "url": "https://rozdilna-rda.od.gov.ua/"
     }
   ],
-  "notes": "Discovery targets, not verified program availability. Community profile URLs and official domains must be resolved, deduplicated and audited. Unreachable and missing official sites remain in coverage report."
+  "notes": "Discovery targets, not verified program availability. Community profile URLs and official domains must be resolved, deduplicated and audited. Unreachable and missing official sites remain in coverage report.",
+  "communityOverrides": [
+    {
+      "name": "Курісівська територіальна громада",
+      "url": "https://kurisovska.gr.org.ua/",
+      "evidence": "https://decentralization.gov.ua/newgromada/4347",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "name": "Павлівська територіальна громада",
+      "url": "https://pavlivska-gromada.org.ua/",
+      "evidence": "https://www.pavlivska-gromada.org.ua/",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "name": "Піщанська територіальна громада",
+      "url": "https://pishchna.od.gov.ua/",
+      "evidence": "https://pishchna.od.gov.ua/viddil-nadannia-adminposluh/informatsiia-pro-viddil/",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "name": "Ренійська територіальна громада",
+      "url": "https://reniyska-gromada.gov.ua/",
+      "evidence": "https://izmail-rda.od.gov.ua/%E2%9E%A1%EF%B8%8F-zasidannya-vykonavchogo-komitetu-renijskoyi-miskoyi-rady-7/",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "name": "Савранська територіальна громада",
+      "url": "https://savranrada.odessa.ua/",
+      "evidence": "https://savranrada.odessa.ua/",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "name": "Саратська територіальна громада",
+      "url": "https://sarata.toolkit.in.ua/",
+      "evidence": "https://sarata.toolkit.in.ua/",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "name": "Саф'янівська територіальна громада",
+      "url": "https://safianyotg.gov.ua/",
+      "evidence": "https://safianyotg.gov.ua/",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "name": "Татарбунарська територіальна громада",
+      "url": "https://tatarbunary.od.ua/",
+      "evidence": "https://www.tatarbunary.od.ua/",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "name": "Чернівська територіальна громада",
+      "url": "https://an-ivanivka.rada.org.ua/",
+      "evidence": "https://decentralization.gov.ua/newgromada/4310",
+      "reviewedAt": "2026-12-10",
+      "reachability": "unconfirmed"
+    },
+    {
+      "name": "Ширяївська територіальна громада",
+      "url": "https://shir-rada.od.ua/",
+      "evidence": "https://shir-rada.od.ua/",
+      "reviewedAt": "2026-12-10"
+    }
+  ]
 }
