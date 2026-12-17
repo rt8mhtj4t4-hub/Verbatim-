@@ -12,6 +12,18 @@ test('city and oblast not interchangeable',()=>{
  const r=matchPilot('Пошкоджене майно після обстрілу','Одеська область');
  assert.deepEqual(ids(r),['oblast-assessment']);assert.ok(r.questions.length);
 });
+test('explicit Odesa city in description refines oblast field, including Russian and Ukrainian variants',()=>{
+ for(const description of ['Агропідприємство знищено. Місто Одеса, юридична особа','Агропредприятие уничтожено, город Одесса','Склад знищено в Одесі']){
+  const r=matchPilot(description,'Одеська область','2026-12-17');
+  assert.equal(r.scope,'city');assert.ok(ids(r).includes('city-damage'));assert.ok(ids(r).includes('oblast-assessment'));
+ }
+ assert.ok(!ids(matchPilot('Пошкодження в Одеській області','Одеська область','2026-12-17')).includes('city-damage'));
+ assert.equal(matchPilot('Агропідприємство знищено. Місто Одеса','Київ').scope,'outside-or-unknown');
+});
+test('agricultural Odesa oblast route without city damage',()=>{
+ const r=matchPilot('Агропідприємство знищено','Одеська область','2026-12-17');
+ assert.ok(ids(r).includes('oblast-agri-odeshchyna'));assert.ok(!ids(r).includes('city-damage'));
+});
 test('expired contest never offered',()=>assert.ok(!ids(matchPilot('Потрібен інвестиційний кредит','Одеса','2026-12-10')).includes('oblast-investment-closed')));
 test('relocation and rent have separate relevance',()=>{
  assert.ok(ids(matchPilot('Перемістили бізнес і орендуємо приміщення','Одеса')).includes('city-rent'));

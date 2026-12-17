@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-10",
+  "asOf": "2026-12-17",
   "geographicPilot": "Odesa city and oblast; nationwide routes applicable within pilot",
   "catalog": {
-    "national": 35,
-    "regional": 11,
+    "national": 44,
+    "regional": 12,
     "closedOrSuspended": 2,
     "exhaustive": false
   },
@@ -117,6 +117,13 @@
       "scope": "Обласні програми",
       "monitoring": "planned",
       "complete": false
+    },
+    {
+      "id": "odesa-agri",
+      "url": "https://agro.od.gov.ua/",
+      "scope": "Аграрна Одещина 2026–2030 та регіональні аграрні заходи",
+      "monitoring": "planned",
+      "complete": false
     }
   ],
   "reviewQueue": [
@@ -131,5 +138,5 @@
     "verify all Odesa community source redirects and missing domains",
     "persist regional crawl output and review extracted candidates"
   ],
-  "notes": "Discovery and intake verification are distinct. The first crawl used 4 pages per source. No completeness claim. Pending source checks and unresolved AI access block production release."
+  "notes": "Discovery and intake verification are distinct. The first crawl used 4 pages per source. No completeness claim. 2026-12-17: targeted official-source audit added crop loss, demining, irrigation, fortifications, employment and oblast agricultural routes; automated monitoring and individual legal/availability verification remain incomplete."
 }
