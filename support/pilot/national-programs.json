@@ -259,16 +259,21 @@
     "id": "national-downtime",
     "title": "Точка опори",
     "topic": "downtime",
-    "url": "https://madeinukraine.gov.ua/tochka-opory",
-    "summary": "Компенсація зарплати та ЄСВ у період вимушеного простою; перевірити пошкодження, працівників та документування простою.",
+    "url": "https://dcz.gov.ua/employer/standby",
+    "summary": "Підтримка оплати праці під час простою або призупинення трудових договорів через воєнне пошкодження майна після 01.01.2026: до двох мінімальних зарплат на працівника, 3 місяці з можливістю продовження до 6. Звернення протягом 90 днів з оформлення простою/призупинення.",
     "scope": "national",
     "status": "needs-current-verification",
-    "reviewedAt": "2026-12-10",
-    "source": "madeinukraine.gov.ua",
+    "reviewedAt": "2026-12-17",
+    "source": "dcz.gov.ua",
     "evidenceType": "official-source",
     "intake": "unconfirmed",
     "legalBasis": null,
-    "conditions": [],
+    "conditions": [
+      "Роботодавець (не бюджетна установа), діяльність щонайменше 6 місяців до пошкодження",
+      "Документи про пошкодження, офіційно оформлений простій або призупинення, підтвердження трудових відносин та ЄСВ",
+      "Немає боргів зі сплати податків, ЄСВ, зарплати та ліквідації/банкрутства; план відновлення",
+      "Подати заяву до центру зайнятості за місцем діяльності протягом 90 днів"
+    ],
     "contact": null
   },
   {
@@ -388,10 +393,10 @@
     "title": "Компенсація за працевлаштування безробітних",
     "topic": "employment",
     "url": "https://www.dcz.gov.ua/employer/choiceprofit/esv",
-    "summary": "Визначені категорії зареєстрованих безробітних, вимоги до строку працевлаштування та подання.",
+    "summary": "Компенсації ЄСВ або зарплати за працевлаштування зареєстрованих безробітних визначених категорій; окремі напрями передбачені для молоді, людей з інвалідністю, УБД і людей передпенсійного віку. Строк заяви — 2 місяці після працевлаштування.",
     "scope": "national",
     "status": "needs-current-verification",
-    "reviewedAt": "2026-12-10",
+    "reviewedAt": "2026-12-17",
     "source": "www.dcz.gov.ua",
     "evidenceType": "official-source",
     "intake": "unconfirmed",
@@ -484,16 +489,21 @@
     "title": "Допомога для весняної посівної 2027",
     "topic": "agriculture",
     "url": "https://www.dar.gov.ua/news-list/u-dar-startuye-pryjom-zayavok-na-otrymannya-finansovoyi-dopomogy-dlya-vesnyanoyi-posivnoyi/",
-    "summary": "Оголошено 25.11.2026; еквівалент 2000 доларів для відібраних господарств. Потрібно перевірити географію, строк і статус прийому.",
+    "summary": "До 20.12.2026 через ДАР; еквівалент 2 000 дол. США на насіння та добрива для відібраних господарств. Одеська область включена; обробіток 10–300 га на відстані понад 20 км від лінії фронту. Відбір ФАО, не гарантована виплата.",
     "scope": "national",
     "status": "needs-current-verification",
-    "reviewedAt": "2026-12-10",
+    "reviewedAt": "2026-12-17",
     "source": "www.dar.gov.ua",
     "evidenceType": "official-source",
     "intake": "unconfirmed",
     "legalBasis": null,
-    "conditions": [],
-    "contact": null
+    "conditions": [
+      "Юридична особа або ФОП, 10–300 га",
+      "Землі в одній із дев’яти визначених областей, включно з Одеською, понад 20 км від лінії фронту",
+      "Подання через ДАР до 20.12.2026"
+    ],
+    "contact": null,
+    "deadline": "2026-12-20"
   },
   {
     "id": "national-factoring",
@@ -557,6 +567,186 @@
     "intake": "unconfirmed",
     "legalBasis": null,
     "conditions": [],
+    "contact": null
+  },
+  {
+    "id": "national-agri-crop-loss",
+    "title": "Відшкодування втрачених посівів урожаю 2026 року",
+    "topic": "agri-crop-loss",
+    "url": "https://www.kmu.gov.ua/news/uriad-udoskonalyv-mekhanizm-kompensatsii-ahrariiam-pryfrontovykh-terytorii-za-znyshcheni-posivy-vnaslidok-rosiiskykh-atak",
+    "summary": "З 01.01.2027: до 10 460 грн/га для ділянок воєнного ризику та до 4 700 грн/га для ділянок природно-кліматичного ризику, до 2 000 га на отримувача. Заяви через ДАР після оголошення, за порядком 10–28 лютого. Це ще не відкритий прийом; належність саме земельної ділянки до відповідної зони та фактичні втрати треба підтвердити.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "www.kmu.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "upcoming",
+    "legalBasis": "Постанова КМУ від 11.08.2021 № 885 зі змінами від 02.12.2026 № 1528",
+    "conditions": [
+      "Юридична особа або ФОП, основна діяльність — сільськогосподарське виробництво, реєстрація в ДАР",
+      "Пошкоджені, знищені або незібрані посіви врожаю 2026 року; визначена категорія ризику ділянки",
+      "Документальне підтвердження втрат, кадастрові номери та документи за Порядком № 885"
+    ],
+    "contact": null,
+    "effectiveFrom": "2027-01-01",
+    "applicationStart": "2027-02-10",
+    "deadline": "2027-02-28",
+    "relatedOfficialUrl": "https://dn.gov.ua/news/uriad-kompensuie-ahrariiam-pryfrontovykh-terytorii-vtrachenyi-vrozhai"
+  },
+  {
+    "id": "national-agri-demining",
+    "title": "Компенсація гуманітарного розмінування сільськогосподарських земель",
+    "topic": "agri-demining",
+    "url": "https://me.gov.ua/News/Detail/1c9184a0-cdc2-474a-b0ea-bd2a573838db?lang=uk-UA&showMenuTree=true&title=GumanitarneRozminuvannia",
+    "summary": "До 100% вартості майбутнього гуманітарного розмінування; 80% витрат на роботи, виконані 24.02.2022–15.04.2024 за умовами програми. Заява через ДАР; актуальний прийом і статус ділянки перевірити.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "me.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "unconfirmed",
+    "legalBasis": "Постанова КМУ № 284 зі змінами",
+    "conditions": [
+      "Забруднені або ймовірно забруднені вибухонебезпечними предметами сільськогосподарські угіддя",
+      "Відповідність категорії отримувача та документам, визначеним порядком",
+      "Подання через ДАР"
+    ],
+    "contact": null
+  },
+  {
+    "id": "national-agri-irrigation",
+    "title": "Компенсація відновлення та розвитку меліоративних систем",
+    "topic": "agri-irrigation",
+    "url": "https://me.gov.ua/News/Detail/09720536-8d8e-4dfe-9f97-cc2e32671800?isSpecial=true&lang=uk-UA&title=MeliorovaniZemli",
+    "summary": "Граничний розмір у 2026 році — 30 022 грн/га загалом, 48 036 грн/га за спеціальних прифронтових умов. Індексація з 2027 року; уточнити відсоток, допустимі роботи, прийом і бюджет.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "me.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "unconfirmed",
+    "legalBasis": null,
+    "conditions": [
+      "Агровиробники на меліорованих землях або організації водокористувачів",
+      "Документи про допустимі роботи, площу ділянки та витрати",
+      "Підвищений ліміт не застосовується лише за назвою області"
+    ],
+    "contact": null
+  },
+  {
+    "id": "national-agri-fortifications",
+    "title": "Підтримка за землі, зайняті фортифікаційними спорудами",
+    "topic": "agri-fortifications",
+    "url": "https://www.kmu.gov.ua/news/uriad-zaprovadzhuie-bezpovorotnu-pidtrymku-ahrariiv-chyi-zemli-vykorystovuiutsia-dlia-fortyfikatsiinykh-sporud",
+    "summary": "Уряд повідомив 14.12.2026 про безповоротну підтримку до 4 700 грн/га. Перевірити чинність порядку, бюджет, належне документальне підтвердження та прийом.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "www.kmu.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "unconfirmed",
+    "legalBasis": null,
+    "conditions": [
+      "Юридична особа або ФОП; основна діяльність — виробництво сільськогосподарської продукції",
+      "Земельні ділянки, які відповідають установленим умовам щодо фортифікацій"
+    ],
+    "contact": null
+  },
+  {
+    "id": "national-agri-frontline",
+    "title": "Субсидії за оброблені землі у прифронтових районах",
+    "topic": "agri-frontline",
+    "url": "https://www.kmu.gov.ua/news/uriad-nadast-ahrariiam-dopomohu-za-vtrachenyi-vrozhai-ta-obrobleni-pryfrontovi-zemli",
+    "summary": "Уряд повідомив 03.12.2026 про фінансування виплат за землі, оброблені у 2025 році. Уточнити право та статус раніше поданої заявки; новий прийом не підтверджено.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "www.kmu.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "unconfirmed",
+    "legalBasis": null,
+    "conditions": [
+      "Визначена територія та площа фактичного обробітку",
+      "Перевірити відповідну хвилю та попередню заявку в ДАР"
+    ],
+    "contact": null
+  },
+  {
+    "id": "national-employment-new",
+    "title": "Компенсація ЄСВ малому бізнесу за нові робочі місця",
+    "topic": "employment-new",
+    "url": "https://www.dcz.gov.ua/employer/choiceprofit/newplace",
+    "summary": "Компенсація фактичних витрат ЄСВ за працевлаштування зареєстрованих безробітних на нові робочі місця. Заява протягом 2 місяців; виплати за непарні місяці протягом двох років.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "www.dcz.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "unconfirmed",
+    "legalBasis": null,
+    "conditions": [
+      "Суб’єкт малого підприємництва; створено нове робоче місце",
+      "Офіційно працевлаштовано зареєстрованого безробітного",
+      "Відсутність визначених боргів, ліквідації чи банкрутства"
+    ],
+    "contact": null
+  },
+  {
+    "id": "national-employment-youth",
+    "title": "Компенсація роботодавцю за працевлаштування молоді",
+    "topic": "employment-youth",
+    "url": "https://www.dcz.gov.ua/employer/choiceprofit/esv",
+    "summary": "50% мінімальної зарплати для роботодавця при працевлаштуванні визначених категорій зареєстрованих безробітних, зокрема молоді на перше робоче місце. Заява упродовж 2 місяців.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "www.dcz.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "unconfirmed",
+    "legalBasis": null,
+    "conditions": [
+      "Вік до 25 років і страховий стаж до 12 місяців або до 35 років на перше робоче місце; також визначені звільнені зі строкової служби",
+      "Зареєстрований безробітний; виконати умови строку працевлаштування"
+    ],
+    "contact": null
+  },
+  {
+    "id": "national-employment-veteran",
+    "title": "Компенсація зарплати за працевлаштування учасників бойових дій",
+    "topic": "employment-veteran",
+    "url": "https://www.dcz.gov.ua/employer/choiceprofit/esv",
+    "summary": "На період воєнного стану — 100% фактичних витрат на зарплату, максимум 1,5 мінімальної зарплати, для визначених категорій УБД. Перевірити конкретні умови і строк подання.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "www.dcz.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "unconfirmed",
+    "legalBasis": null,
+    "conditions": [
+      "УБД визначених п. 19–21 ч. 1 ст. 6 Закону про статус ветеранів війни",
+      "Зареєстрований безробітний, офіційне працевлаштування та вимоги до роботодавця"
+    ],
+    "contact": null
+  },
+  {
+    "id": "national-partial-unemployment",
+    "title": "Допомога по частковому безробіттю",
+    "topic": "partial-unemployment",
+    "url": "https://ukc.gov.ua/knowdledge/kudy-zvertatys-dlya-otrymannya-dopomogy/",
+    "summary": "За умовами Порядку № 702 — при зупиненні або скороченні виробництва, робіт чи послуг. До 180 календарних днів сумарно протягом 36 місяців; перевірити актуальну редакцію, критерії та можливість поєднання з іншою підтримкою.",
+    "scope": "national",
+    "status": "needs-current-verification",
+    "reviewedAt": "2026-12-17",
+    "source": "ukc.gov.ua",
+    "evidenceType": "official-source",
+    "intake": "unconfirmed",
+    "legalBasis": "Постанова КМУ від 21.06.2022 № 702",
+    "conditions": [
+      "Роботодавець або застрахований ФОП",
+      "Зупинення або скорочення виробництва/робіт/послуг з визначених порядком причин",
+      "Заява до центру зайнятості та документи за чинним Порядком"
+    ],
     "contact": null
   }
 ]

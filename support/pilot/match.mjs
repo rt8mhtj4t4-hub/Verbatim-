@@ -3,6 +3,7 @@ import {loadReviewed,loadCommunityRegistry} from './store.mjs';
 export const regionalCatalog=JSON.parse(await readFile(new URL('./programs.json',import.meta.url),'utf8'));
 const seed=regionalCatalog;
 const rx={
+ agriculture:/фермер|агро|аграр|сільськогосподар|сельскохозяй|посів|посев|врожай|урожай/iu,
  damage:/пошкод|повреж|знищ|уничтож|зруйн|разруш|обстр[іе]л|атак|прил[іе]т|вибух|взрыв|оцінк.{0,12}збит|оценк.{0,12}ущерб/iu,
  relocation:/релокац|переміщ|переміст|перемещ|перемест|переї|переез|переех|евакуац|евакую|эвакуац/iu,
  rent:/оренд|аренд/iu,
@@ -15,13 +16,14 @@ const rx={
 };
 const normalizePlace=s=>s.toLowerCase().replace(/територіальна громада|територіальна|громада|міська|сільська|селищна|\s*,\s*одеська область/gu,'').trim();
 const city=/^(?:м\.?\s*)?(?:одеса|одесса)(?:\s*,\s*(?:одеська|одесская)\s+област[ьі])?$/iu;
-const cityText=/(?:^|[\s,])(?:в|у|місті|городе|м\.)\s+одес(?:і|се|е)(?:$|[\s,.!])/iu;
+const cityText=/(?:^|[^\p{L}])(?:в|у|місто|місті|міста|город|городе|города|м\.|г\.)\s*одес(?:а|са|і|сі|се|е|у|су|и|си)(?![\p{L}])/iu;
+const broadOblast=/^(?:одеська|одесская)\s+област[ьи]$/iu;
 const oblast=/одеськ|одесск|одещин|одес[аіс]/iu;
 export function matchPilot(description,region='',today=new Date().toISOString().slice(0,10),programs=seed,communities=[]){
  const place=normalizePlace(region);
  const foundCommunities=region?communities.filter(c=>normalizePlace(c.name||'')===place):[];
  const community=foundCommunities.length===1?foundCommunities[0]:null;
- const isCity=city.test(region.trim())||(!region&&cityText.test(description));
+ const isCity=city.test(region.trim())||((!region||broadOblast.test(region.trim()))&&cityText.test(description));
  const isOblast=!!community||isCity||oblast.test(region)||(!region&&oblast.test(description));
  if(!isOblast)return {items:[],scope:'outside-or-unknown',questions:[]};
  const tags=new Set(Object.entries(rx).filter(([,r])=>r.test(description)).map(([k])=>k));
@@ -33,7 +35,7 @@ export function matchPilot(description,region='',today=new Date().toISOString().
  const questions=[];
  if(!isCity&&tags.has('damage'))questions.push('У якій саме громаді Одеської області зареєстрований бізнес і знаходиться пошкоджене майно?');
  if(isCity&&tags.has('damage'))questions.push('Чи зареєстрований бізнес в Одесі, кому належить пошкоджене майно та які витрати на відновлення вже понесені?');
- return {scope:isCity?'city':community?'community':'oblast',items,questions,pool};
+ return {scope:isCity?'city':community?'community':'oblast',resolvedRegion:isCity?'Одеса, Одеська область':community?community.name:'Одеська область',items,questions,pool};
 }
 
 export async function matchPersistent(description,region){const [reviewed,communities]=await Promise.all([loadReviewed(),loadCommunityRegistry()]);return matchPilot(description,region,undefined,[...seed,...reviewed],communities);}
